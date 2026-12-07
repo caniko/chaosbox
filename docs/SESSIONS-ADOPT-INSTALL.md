@@ -1,21 +1,22 @@
 # `sessions adopt` / `sessions install` — interface contract
 
-**Status: IMPLEMENTED.** The Rust CLI surface below ships as
+**Status: CLI IMPLEMENTED; CAMPAIGN SIGN-OFF PENDING.** The Rust CLI ships
 `sessions adopt` / `sessions install` / `sessions rollback` in
 `crates/chaosbox/src/sessions/cli.rs`, wrapping the pinned tools
-(`install.mjs`, `rollback.mjs`, `preserve-check.mjs`, `hm-generation.mjs`).
-Every claim this contract makes about their arguments, state schema and exit
-codes has been executed rather than asserted — see §6 and the companion runbook.
+(`install.mjs`, `rollback.mjs`, `preserve-check.mjs`, `hm-generation.mjs`) with
+unit tests in `crates/chaosbox/src/sessions/` and integration tests in
+`crates/chaosbox/tests/sessions.rs` and `crates/chaosbox/tests/sessions_cli.rs`. Campaign
+qualification and all §6 sign-off rows remain pending (see §6 and the runbook
+for campaign prerequisites and rehearsals).
 
 | Part | Status | Owner |
 |---|---|---|
 | §1–§3 `adopt` / `install` / `rollback` | implemented (Rust CLI) | Session C |
 | §4 `journal-v3` supersession receipts | implemented in `sessions/campaign.rs` | Session A |
 
-Companion document: [`OPENCODE-CUTOVER.md`](./OPENCODE-CUTOVER.md) — the runbook that
-*uses* this interface.
+Runbook: [`OPENCODE-CUTOVER.md`](./OPENCODE-CUTOVER.md).
 
-Existing surface, unchanged by this proposal
+Unchanged interface
 (`crates/chaosbox/src/sessions/cli.rs`):
 
 - `sessions status [--root]`
@@ -27,10 +28,9 @@ Existing surface, unchanged by this proposal
 
 ## 1. `sessions adopt` — register a store as a campaign source
 
-**Purpose.** The migration reasons about several stores (v1 live, canary, staging
-destination, install target). Adoption pins one of them into the campaign as a named,
-digest-addressed input so downstream steps reference `staging` rather than an ad-hoc path
-that may have moved.
+**Purpose.** Pin a store (v1 live, canary, staging destination, or install target)
+as a named, digest-addressed campaign input. Later steps can reference `staging`
+instead of a path that might move.
 
 **Read-only.** Adoption never writes to the adopted database.
 
@@ -64,8 +64,9 @@ chaosbox sessions adopt --name <key> --db <path> [--root <campaign>] [--allow-he
 }
 ```
 
-- `boundaryRecord` is set when the adoption corresponds to a `snapshot.mjs` record, so the
-  adoption and the freeze evidence point at the same digest.
+- `boundaryRecord` is reserved for tying an adoption to a `snapshot.mjs` record,
+  but `sessions adopt` currently always writes `null` and does not establish
+  that link.
 - When `--allow-held` is used, `held` is `true` **and the record is excluded from count
   derivation**: a store with writers open has an unstable digest and must not be summed.
 
@@ -89,11 +90,9 @@ written and the run must not proceed.
 
 **Recommendation: a thin wrapper, not a reimplementation.**
 
-The ten-phase restartable installer already exists as `install.mjs` and has been rehearsed
-**0 failed (51 passes)**, including its interrupted / crashed / already-complete state
-transitions. Writing
-a second implementation in Rust would produce two authorities for one state file and throw
-away that evidence. So:
+Reuse the restartable ten-phase `install.mjs`. Rehearsal covered interrupted,
+crashed and already-complete state transitions: **0 failed (51 passes)**. A Rust
+reimplementation would give the state file two authorities and discard that evidence.
 
 ```
 chaosbox sessions install --dir <target> --source <staged.db> --state <state.json>
@@ -104,7 +103,7 @@ chaosbox sessions install --dir <target> --source <staged.db> --state <state.jso
 - resolves and validates arguments, then **execs** the pinned installer,
 - forwards `--resume` / `--stop-after` / `--expect-*` unchanged,
 - **forwards exit codes unchanged**, and
-- `--dry-run` prints the phase plan and the state file it would use, executing nothing.
+- `--dry-run` prints JSON containing `installer`, `args`, and `state` without executing the script.
 
 ### 2.1 Exit-code contract (D gates depend on these)
 
@@ -115,13 +114,11 @@ chaosbox sessions install --dir <target> --source <staged.db> --state <state.jso
 | `2` | usage, or a state it will not act on | missing args; a phase left mid-flight (needs `--resume`); a `--expect-*` that **contradicts** the state file; an unknown `--stop-after` |
 | `3` | stopped early on request | `--stop-after` marks the state `interrupted`, which **auto-resumes** |
 
-An *interrupted* state resumes on its own; a state left mid-flight by a failure or a crash
-refuses until `--resume`. The distinction is deliberate: `--stop-after` is a choice the
-operator made, a crash is not.
+An *interrupted* state from an operator's `--stop-after` resumes automatically.
+A failure or crash that leaves a phase mid-flight requires `--resume`.
 
-A resume that supplies a *different* `--expect-*` value is refused (`2`) rather than
-silently adopted — the state file is the authority for that install. Omitting the flag is
-**not** a contradiction: an absent `--expect-*` inherits the recorded value.
+The state file is authoritative on resume: a different `--expect-*` value
+exits `2`. An omitted `--expect-*` inherits the recorded value.
 
 ### 2.2 State-file schema (pinned — both sides depend on it)
 
@@ -155,9 +152,8 @@ Three fields are load-bearing for rollback and must not be dropped or renamed:
   is never inlined here, and a phase that finds it present-but-unparseable **fails** rather
   than overwriting the recorded "before" digests.
 
-A state file whose `steps.backup` carries no digest or no shape is refused by `rollback.mjs`
-outright: there would be nothing to restore *to*, and guessing is the one thing a rollback
-must not do.
+`rollback.mjs` refuses a state file whose `steps.backup` lacks a digest or a
+pre-install shape. It never guesses what to restore.
 
 ### 2.3 Preconditions (hard gates, not warnings)
 
@@ -189,14 +185,13 @@ chaosbox sessions rollback --state <state.json> --record <out.json>
                            [--dry-run]
 ```
 
-All three `--config-*` arguments are **required** (missing any one is exit `2`, checked
-before the freeze stops any writers): restoring the old database while the service still
-pointed at the new package is the mismatched pair this one operation exists to prevent.
+All three `--config-*` arguments are **required**. If any are missing, rollback
+exits `2` before the freeze stops any writers.
 `--config-live` names the live-generation record, `--config-baseline` the pre-cutover
-record taken by `hm-generation.mjs --snapshot` (the thing the restore is asserted
-*against*), and `--config-restore` the single Home Manager command that moves package and
-configuration back together. The post-restore generation is read back by a separate probe
-(`hm-generation.mjs --get`), never trusted from the restore command's own report.
+record from `hm-generation.mjs --snapshot` that the restore must match, and
+`--config-restore` the single Home Manager command that restores package and
+configuration together. A separate probe (`hm-generation.mjs --get`) reads the
+post-restore generation; the restore command's own report is not trusted.
 
 Enforced order:
 
@@ -207,9 +202,8 @@ Enforced order:
    current store aside then the staged copy in, delete the foreign `-wal`/`-shm`, then
    `quick_check` + FK check + counts vs `steps.backup.counts` + fingerprint vs
    `steps.backup.schema`;
-3. **config + package** — run `--config-restore`, probe the live generation, and require it
-   to **equal the baseline generation** — "it changed" is not the claim; "it went back to
-   the one the baseline names" is;
+3. **config + package** — run `--config-restore`, probe the live generation, and
+   require it to **equal the baseline generation**, not merely change;
 4. **verify** — no holders, `quick_check` ok, marker equals the pre-install marker.
 
 **Refuses when:** `state.phase != "done"`; backup or its digest missing; `steps.backup` has
@@ -239,9 +233,8 @@ re-imported**: `journal-v2/`
 keeps the base receipt and `journal-v3/` gains a receipt that supersedes it. Session count is
 unchanged — these sessions are already counted in the canonical 7 644.
 
-`effective_receipts()` already tracks `depth` (`supersessions = Σ(depth − 1)`), so the
-chaining machinery is present. The additions below are what the v3 records need on top of the
-existing shape.
+The chain resolver, `effective_receipts()`, already tracks `depth`
+(`supersessions = Σ(depth − 1)`). V3 adds the fields below.
 
 ### 4.1 Record shape
 
@@ -253,7 +246,7 @@ A `journal-v3/` receipt adds:
 {
   "kind": "supersession",
   "reason": "changed-after-boundary",
-  "supersedes": "<sha256 of the receipt file it replaces>",
+  "supersedes": "journal-v2/<id>.json",
   "provenance": {
     "boundary": "v1",
     "boundaryRecordSha256": "…",
@@ -268,12 +261,18 @@ A `journal-v3/` receipt adds:
 }
 ```
 
-- `supersedes` names a **receipt-file digest**, not a session id — that is what makes a chain
-  walkable and a cycle detectable.
-- `transfer.mechanism` is mandatory and must be one the verifier accepts. `native-import`
-  is **not** acceptable for a supersession: it would 409, and if it ever succeeded it would
-  silently mean "the session did not exist", which contradicts the receipt's claim that it
-  changed.
+- `supersedes` names the exact prior **receipt path** (`journal-v2/<id>.json`
+  for the first supersession and the previous `journal-v3/` receipt path
+  thereafter), not a session id, so the verifier can follow the chain and
+  detect cycles. A bare SHA-256 digest fails earlier with `InvalidField` before
+  the `LinkAgreement` check; a syntactically valid but unexpected path fails
+  with `LinkAgreement`, while an expected path whose receipt file is missing
+  fails with `DanglingSupersession`.
+- `transfer.mechanism` is required by campaign policy (note that `sessions verify`
+  / `Receipt::validate` does not inspect `transfer`, so the verifier does not
+  enforce this rule). `native-import` is **not** acceptable for a supersession:
+  it would 409, and if it ever succeeded it would silently mean "the session did
+  not exist", which contradicts the receipt's claim that it changed.
 - Base receipts (`journal-v2/`) gain **no** new field. They have no `supersedes`.
 
 ### 4.2 Resolution rules (§3.1 restated as testable assertions)
@@ -281,12 +280,14 @@ A `journal-v3/` receipt adds:
 | Rule | Expected result |
 |---|---|
 | Two receipts exist for one session | **not** an error — this is the normal case |
-| Effective receipt | the chain head: no other receipt declares `supersedes == this.sha256` |
-| `supersedes` names a digest in neither journal | **error** (dangling) |
+| Effective receipt | the chain head: no other receipt declares `supersedes == this.path` |
+| `supersedes` is a bare SHA-256 digest (not a valid receipt path) | **error** (`InvalidField`, before `LinkAgreement`) |
+| `supersedes` is a valid but unexpected receipt path | **error** (`LinkAgreement`) |
+| `supersedes` is the expected path, but that receipt file is missing | **error** (`DanglingSupersession`) |
 | A walk from any receipt revisits a receipt | **error** (cycle) |
-| Destination digest ≠ effective receipt's `destinationDigest`, chain head exists | status **`superseded-unverified`** |
-| …and no chain head exists | status **`failed`** |
-| `sessions verify` output | each session reported **exactly once** |
+| Destination digest ≠ effective receipt's `destinationDigest`, chain depth > 1 (superseded) | recorded in **`superseded_unverified`** (fails verification) |
+| Destination digest ≠ effective receipt's `destinationDigest`, chain depth == 1 (single receipt, no supersession) | recorded in **`digest_mismatch`** (fails verification) |
+| `sessions verify` output | checks one effective receipt per session and reports aggregate counts (`complete: true`, `sessions_verified` equal to the finalized count) |
 
 **Integrity** is set only when `quick_check` **and** `foreign_key_check` pass **and** the
 recomputed `sessionHash(destination, id)` equals the **effective** receipt's
@@ -303,7 +304,7 @@ the 204 / 35 413 are asserted numbers, and `--status final` refuses to run on th
 Both files are **preliminary** and are regenerated by `build-delta-inventory.mjs` →
 `build-final-counts.mjs` → `build-identity-v3.mjs`.
 
-The changed sessions account for **+4 277 / −27 messages that are not in that 609 153** —
+The changed sessions account for **+4 277 / −27 messages that are not in that 609 542** —
 they happened *after* the boundary the reconciliation was built from. So:
 
 - **If** §4.2's transfer lands the newer content in the destination, the message total must
@@ -311,7 +312,7 @@ they happened *after* the boundary the reconciliation was built from. So:
   `destinationDigest` must describe the destination *after* the merge.
 - **If** the destination keeps boundary content, then `609 542` stands, but a v3 receipt
   whose `destinationDigest` differs from what is actually stored would report
-  `superseded-unverified` forever.
+  `superseded_unverified` forever.
 
 Either way **`609 542` is provisional until §4.2's transfer mechanism is chosen and rehearsed
 on copies** (§3.1 requires rehearsal on copies before touching the real destination). The
@@ -326,8 +327,8 @@ The runbook's tools (`freeze.mjs`, `verify-holders.mjs`, `snapshot.mjs`, `instal
 `rollback.mjs`, `preserve-check.mjs`, `hm-generation.mjs`) currently live under
 `/data/scratch/tmp/opencode/cutover-c/` — **scratch storage**.
 
-A runbook that points at scratch is fragile: the tools can vanish while the runbook, state
-files and digests survive. Before any execution:
+Scratch tools can disappear while the runbook, state files and digests survive.
+Before execution:
 
 1. copy the tool set to a durable location (campaign root or the chaosbox tree),
 2. record `path + sha256` for each into the campaign (a `tools.json`, pinned alongside
@@ -348,12 +349,13 @@ This applies equally to `install.mjs`: if §2's wrapper execs it, the wrapper mu
 | 2 | §2 `install` as wrapper + exit-code + state schema | Session D | ⬜ pending |
 | 3 | §3 `rollback` ordering and refusals | Session D | ⬜ pending |
 | 4 | §4.1 v3 receipt fields (`supersedes`, `kind`, `transfer`) | Session A | ⬜ pending |
-| 5 | §4.2 resolution rules incl. `superseded-unverified` | Session A | ⬜ pending |
+| 5 | §4.2 resolution rules incl. `superseded_unverified` | Session A | ⬜ pending |
 | 6 | §4.3 which content the destination holds → final message total | A **and** D | ⬜ pending |
 | 7 | §5 tool pinning location | Session D | ⬜ pending |
 | 8 | `build-final-counts.mjs --variants <file>`: `{"sessions": N, "messages": N}` or `{"variants": {…}}`, digest-pinned, required for `--status final` | Session B (producer) + D (gate) | ⬜ pending |
 
-Nothing in §1–§5 is implemented until its row is signed. §4.3 additionally blocks the
+Sign-off gates **campaign execution and qualification** (the CLI in §1–§5 is
+already shipped; cutover must not execute until every row is signed). §4.3 additionally blocks the
 **final** recomputation of `final-counts.json`, which is itself a §5.1 pre-install gate in the
 runbook. Row 8's file is what turns the variant term from `measured: false` to measured;
 until it exists every total carries the preliminary warning and no gate may consume it.
