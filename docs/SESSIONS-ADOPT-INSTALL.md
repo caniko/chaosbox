@@ -1,11 +1,12 @@
 # `sessions adopt` / `sessions install` — interface contract
 
-**Status: IMPLEMENTED.** The Rust CLI ships
+**Status: CLI IMPLEMENTED; CAMPAIGN SIGN-OFF PENDING.** The Rust CLI ships
 `sessions adopt` / `sessions install` / `sessions rollback` in
 `crates/chaosbox/src/sessions/cli.rs`, wrapping the pinned tools
-(`install.mjs`, `rollback.mjs`, `preserve-check.mjs`, `hm-generation.mjs`).
-Every documented argument, state-schema and exit-code claim in this contract was
-exercised; see §6 and the runbook.
+(`install.mjs`, `rollback.mjs`, `preserve-check.mjs`, `hm-generation.mjs`) with
+unit/integration coverage in `crates/chaosbox/src/sessions/`. Campaign
+qualification and all §6 sign-off rows remain pending (see §6 and the runbook
+for campaign prerequisites and rehearsals).
 
 | Part | Status | Owner |
 |---|---|---|
@@ -62,8 +63,9 @@ chaosbox sessions adopt --name <key> --db <path> [--root <campaign>] [--allow-he
 }
 ```
 
-- If adoption corresponds to a `snapshot.mjs` record, `boundaryRecord` ties the
-  adoption and freeze evidence to the same digest.
+- `boundaryRecord` is reserved for tying an adoption to a `snapshot.mjs` record,
+  but `sessions adopt` currently always writes `null` and does not establish
+  that link.
 - When `--allow-held` is used, `held` is `true` **and the record is excluded from count
   derivation**: a store with writers open has an unstable digest and must not be summed.
 
@@ -282,8 +284,8 @@ A `journal-v3/` receipt adds:
 | `supersedes` is a valid but unexpected receipt path | **error** (`LinkAgreement`) |
 | `supersedes` is the expected path, but that receipt file is missing | **error** (`DanglingSupersession`) |
 | A walk from any receipt revisits a receipt | **error** (cycle) |
-| Destination digest ≠ effective receipt's `destinationDigest`, chain head exists | status **`superseded-unverified`** |
-| …and no chain head exists | status **`failed`** |
+| Destination digest ≠ effective receipt's `destinationDigest`, chain depth > 1 (superseded) | recorded in **`superseded_unverified`** (fails verification) |
+| Destination digest ≠ effective receipt's `destinationDigest`, chain depth == 1 (base receipt only) | recorded in **`digest_mismatch`** (fails verification) |
 | `sessions verify` output | each session reported **exactly once** |
 
 **Integrity** is set only when `quick_check` **and** `foreign_key_check` pass **and** the

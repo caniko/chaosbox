@@ -185,8 +185,10 @@ every resolution re-hashes every listed file, and the tool's relative
 `./`/`../` imports must resolve to pinned files. Tampered transitive imports
 or unpinned imports prevent execution.
 
-`adopt` pins a store by digest without writing to it. It rejects held stores
-before hashing and after opening; an unreadable `/proc` fails the scan. It
+`adopt` pins a store by digest without writing to it. By default it rejects held
+stores before hashing and after opening (`--allow-held` bypasses both holder
+refusals and marks the adoption record `held: true`); an unreadable `/proc`
+fails the scan. It
 rejects `-wal`/`-shm`/`-journal` sidecars because adoption never checkpoints
 and a store with sidecars is not frozen. It requires both `session_v2` and
 `session_message` in `v2` stores. It rejects changes in size or mtime between
