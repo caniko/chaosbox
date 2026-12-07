@@ -78,8 +78,9 @@ chaosbox hook uninstall
 The hooks are `post-commit`, `post-merge`, and `post-checkout` on branch
 switches. The hook directory comes from `git rev-parse --git-path hooks`, so
 `core.hooksPath` and linked worktrees work. Installation appends the block to
-existing shell hooks. Uninstall restores the original bytes or deletes only a
-file the installer created. The installer refuses non-shell hooks, restricts
+existing shell hooks. Uninstall removes the managed block. It deletes the hook
+if only `#!/bin/sh` and a newline remain. If installation added a missing final
+newline, uninstall leaves it in place. The installer refuses non-shell hooks, restricts
 arguments to a shell-safe character set, and single-quotes them.
 
 Hooks start `chaosbox run . --no-decisions` in the background, so git never

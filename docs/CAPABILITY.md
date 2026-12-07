@@ -147,11 +147,13 @@ that is not yet implemented.
   declaration text (leading docs plus the item, 1 KB); their texts and
   knowledge/replica statements are stored content-addressed, and `run`
   backfills vectors (halfvec 1024) from a loopback OpenAI-compatible endpoint
-  (`CHAOSBOX_EMBED_URL`, `CHAOSBOX_EMBED_MODEL`) within 120 s. Vectors never
+  (`CHAOSBOX_EMBED_URL`, `CHAOSBOX_EMBED_MODEL`), checking the 120 s budget
+  before starting each batch (so the final batch can overrun). Vectors never
   enter publication. `search`/`context` fuse lexical and nearest-neighbour
   ranks (RRF); MCP current-snapshot `intelligence_context` and `compaction
-  context` fuse word overlap with statement similarity. Any embedding failure
-  degrades to lexical retrieval
+  context` fuse word overlap with statement similarity. Retrieval-time embedding
+  failures degrade to lexical retrieval (malformed embedding configuration is
+  rejected)
 - Status freshness/provenance: `query status` (CLI + MCP) reports the pinned
   build's `status` and `snapshots` alongside repo/build/generation/export caps.
   The sorted snapshot-id fingerprint lets consumers detect a build that no
@@ -196,8 +198,9 @@ that is not yet implemented.
   the immutable workflow event SHA, and all six Cargo versions must match the
   tag. It runs the package-inventory, release-workspace (treefmt, flake check)
   and release-nix (all nine Nix outputs, evidence retained) gates, then
-  per-crate tests, Clippy and docs, and packages the release set. Only a
-  successful build starts the default-branch `trusted-publish-workspace.yaml`.
+  per-crate tests, Clippy and docs, and packages the release set. Build
+  completion triggers `trusted-publish-workspace.yaml` on the default branch.
+  Its verification and publishing jobs proceed only after a successful push run.
   It re-admits each archive and uploads in dependency order:
   **`chaosbox-core` → `chaosbox-extract` → `chaosbox-jev` → `chaosbox-store`
   → `chaosbox-pg` → `chaosbox`**. It waits for exact registry resolution
