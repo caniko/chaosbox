@@ -13,10 +13,10 @@ schema itself is `crates/chaosbox-pg/schema.sql`, applied idempotently in one
 transaction under an advisory lock.
 
 The Harbor DB default module also exposes the PostgreSQL lifecycle adapter.
-Consumers on Atlas share the host's guarded PG18 primary; Chaosbox owns only its
-own database inside that cluster, not the cluster's physical identity, upgrades
-or backups. Storage cutovers still require verified application records,
-backups and explicit backend/schema acceptance (see `CUTOVER.md`).
+With a shared primary, Chaosbox owns only its database, not the cluster's
+physical identity, upgrades or backups. The former Atlas integration used that
+layout; Canix retired it in `ac16bcbe9`. Storage cutovers still require verified
+application records, backups and explicit backend/schema acceptance (see `CUTOVER.md`).
 
 The upstream release adds durable backup publication and rejects replacement of
 missing adopted lock anchors. Deployments using those helpers must preserve the

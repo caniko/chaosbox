@@ -7,6 +7,11 @@ estimates are small/medium (1–5 files); split a workcard when source tracing
 shows a larger independent change. None of the future verification below has
 been claimed as run by this planning task.
 
+TypeDB receipts and earlier managed-runtime observations are historical.
+Chaosbox `740de42` replaced TypeDB with PostgreSQL; Canix `ac16bcbe9` and
+`d8c5bb330` removed the managed integration and input. Obsolete workcards
+below are not successful checks or prerequisites for the standalone work.
+
 ## Resource attribution and graph reads
 
 ### [x] S01 — Reproducible baseline
@@ -15,18 +20,15 @@ Evidence: [report](../../docs/s01-efficiency-baseline.md) and its JSON receipt.
 Verified: 25 checksums, complete-export `cmp`, JSON/coverage consistency; source/staging preserved.
 Boundary: no production-stack resource acceptance or full-workspace source freeze.
 
-### [ ] S01b — Resource attribution
-Depends: S01. Status: accessible observation pass complete; attribution gate open.
-Invariant: process/client costs, cache/kernel/zswap, history and background work are distinguished.
-Exit: allocation/history evidence obtained; resource-policy decision recorded; no unsupported attribution.
-Likely scope: report/receipt and existing native inspection facilities.
-Verify: [recorded native commands and exact blockers](../../docs/s01b-resource-attribution.md); checksum and counter consistency checks.
-Handoff: [S01b receipt](../../docs/s01b-resource-attribution.json). S02 may proceed with these observations; major storage/schema implementation may not.
-Operator decision: defer numeric limits until the repaired read path is measured; the previous numerical proposal was not adopted.
-Unblock: the operator supplied the protected process/filesystem totals; the [follow-up report](../../docs/s01b-operator-followup.md) and [receipt](../../docs/s01b-operator-followup.json) reconcile 26.60 GiB anonymous-plus-swap and 28.20 GiB Chaosbox disk use, including 19.70 GiB WAL. The [disposable profiler route](../../docs/s01b-profiler-route.md) now qualifies native Massif/xtmemory allocation stacks with two required graph/knowledge cases and identifies an 81.95 MiB persistent all-host process-sampling subtree. Next producer workcard: reuse the existing own-PID refresh at sampler initialization, with a focused regression; resolve a current TypeDB producer checkout first. Production allocation/allocator/cache ownership, per-build payload bytes and engine-history decomposition remain unresolved. Massif requires a new owned profiled process; production lifecycle changes remain separately authorized. Another generic observation pass does not close this gate.
+### S01b — Obsolete: TypeDB/Atlas resource attribution
+
+The [operator follow-up](../../docs/s01b-operator-followup.md) and
+[disposable profiler report](../../docs/s01b-profiler-route.md) retain the
+observations and unresolved attribution. The old backend/host is no longer a
+qualification target. Measure the standalone PostgreSQL candidate in S22b/S23.
 
 ### [x] S01b.1 — Native retained-build inventory prerequisite
-Depends: S01/S01b observations; independent of physical allocation attribution.
+Historical prerequisites: S01/S01b observations.
 Invariant: credential-file-backed read-only inspection separates stored status from the current pointer and bounds returned metadata.
 Exit: validated native CLI pagination, scalar membership counts, acquisition deadline and disposable/native readback pass.
 Handoff: [report](../../docs/s01b1-retained-build-inventory.md) and [receipt](../../docs/s01b1-retained-build-inventory.json). Signed implementation/test savepoint `4704623025ee23a977ee5759043bc73e9c209836`. 94 affected tests and three explicitly required disposable-TypeDB cases pass, with scoped Clippy and treefmt. The live read independently found three retained Canix headers, with generation 3 current, in 0.91 seconds at 25,724 KiB client peak RSS. `physical_bytes` remains null; S01b stays open. Production TypeDB identity is unchanged and the disposable server is stopped.
@@ -147,12 +149,12 @@ Verify: current/exact/historical retrieval and replica caller traces with existi
 Handoff: [report](../../docs/s03b1-knowledge-validation.md) and [receipt](../../docs/s03b1-knowledge-validation.json). Signed local report savepoint: `97e9ec7ac6fe449447f78de5d9363d2b37d4603c`; author, committer and signature verified. Current/exact reads already select one keyed full envelope; record/evidence mirrors lack an independent complete-generation validation proof. Complete-bundle bindings, historical current-policy eligibility and replica signed-import/published-view boundaries are traced. 55 focused tests and five explicitly required disposable-TypeDB cases pass. A missing schema prerequisite in the first compaction run was corrected through explicit native CLI migration; the failed log is retained. No runtime code/schema changed. S03b.2's backend-targeted path requires S05 and resolved S01b for substantial representation work; request-local borrowing is only a candidate optimization. Next: S01b/S05a before S05.
 
 ### [ ] S03b.2 — Targeted knowledge implementation
-Depends: S03b.1; schema/representation-dependent changes also require S05 and resolved S01b.
+Depends: S03b.1; schema/representation-dependent changes also require S05.
 Investigation gate: preserve full-envelope hashing/reference validation until S05 defines an independently verifiable generation/admission contract; an exact build row alone is not a publication seal. Replica event-set digests are not serialized-view hashes. See the S03b.1 report before selecting an implementation.
 Invariant: small-result reads reduce materialization without weakening whole-generation validation.
 Exit: current/exact reads preserve scopes, source/evidence validation, historical eligibility and replica compatibility.
 Likely scope: existing knowledge storage/consumer and focused integration tests; reuse validated immutable units where contracts allow.
-Verify: small result/large generation, invalid envelope/reference rejection, wrong scope, historical/current eligibility and fresh-handle TypeDB reads.
+Verify: small result/large generation, invalid envelope/reference rejection, wrong scope, historical/current eligibility and fresh-handle PostgreSQL reads.
 
 ### [ ] S04 — Shared request reads
 Parent: S04a graph reuse and S04b knowledge reuse; they need not execute together.
@@ -200,10 +202,9 @@ Verify: exact source/version identities and expected positive/negative resolutio
 Handoff: [report](../../docs/s05a-workspace-corpus.md) and [receipt](../../docs/s05a-workspace-corpus.json). Signed source/test savepoint `73b20702cf62f0dab3ecc4a748dd162cb01f4b37` freezes four member versions across three logical projects, eight files, seven tasks and eleven exact citations. Three integrity/ingestion checks, a retained-copy rerun, eight existing pilot regressions, scoped Clippy and treefmt pass; a same-size source mutation is rejected. The independent oracle covers exact versions, ambiguity, missing/mismatched providers and denied/authorized scope controls. This closes source/oracle preparation only; automatic persisted resolution remains S06–S08. S01b's allocation/physical-storage gate still precedes S05.
 
 ### [ ] S05 — Identity and evidence contracts
-Depends: S03b.1 contract findings, S04a, S05a and resolved S01b gate. S03b.2/S04b schema-dependent work follows this contract.
+Depends: S03b.1 contract findings, S04a and S05a. S03b.2/S04b schema-dependent work follows this contract.
 Invariant: new workspace/evidence identities are versioned without changing legacy digests.
-Exit: S05.1/S05.2 define and verify the independent identity/validation contracts; S05.3 separately qualifies the recorded multi-snapshot schema migration. Downstream work must identify the applicable completed contract rather than treating an exact build row or digest as admission proof.
-S04a.2 finding: current TypeDB `graph-build` ownership of `snapshot-id` has implicit `@card(0..1)`; a two-snapshot publication fails. Resolve the multi-snapshot contract and migration here after S01b; S04a.2 qualifies supported zero/one-snapshot reads. See its [report](../../docs/s04a2-graph-header-batching.md), `green.log` and baseline schema evidence.
+Exit: S05.1/S05.2 define and verify the independent identity/validation contracts. Downstream work must identify the applicable completed contract rather than treating an exact build row or digest as admission proof.
 
 ### [ ] S05.1 — Versioned workspace/evidence identity contract
 Depends: S05's prerequisites.
@@ -212,24 +213,25 @@ Exit: documented old/new contracts, fixed legacy vectors and deterministic new v
 Likely scope: existing identity/evidence types, contract documentation and one focused fixed-vector test target.
 
 ### [ ] S05.2 — Complete-generation admission and replica-payload contract
-Depends: S03b.1, S05a and resolved S01b.
+Depends: S03b.1 and S05a.
 Invariant: independently verifiable admission binds complete records, assessments, source references, lifecycle dependencies, coverage and exact payloads before targeted projection.
 Exit: versioned validation/admission and replica payload/projection-code bindings preserve current-policy historical eligibility, legacy envelopes/exports and existing signed-import boundaries. An event-set digest does not certify serialized view bytes.
 Likely scope: contract types/documentation and focused adversarial vectors; implementation of targeted storage/reuse remains S03b.2/S04b.
 Verify: reject corruption outside the selected result, missing/asymmetric references and incompatible replica payload/version movement; preserve current-policy denial, absent-history behavior and explicit degraded fallback. No knowledge cache is authorized by defining this contract.
 
-### [ ] S05.3 — Multi-snapshot schema compatibility/migration
-Depends: S05.1 and resolved S01b; separate from contract-definition sessions.
-Invariant: supported multi-snapshot publication preserves old identities, exact fingerprints, sealed evidence and historical readability.
-Exit: fresh and copied disposable TypeDB databases migrate and publish zero/one/multiple-snapshot builds with explicit old/new compatibility.
-Likely scope: existing schema/migration owner and one required-server integration target.
-Verify: idempotent migration, interruption/retry, historical reads and exact membership/fingerprint preservation; no live database migration in this workcard.
+### S05.3 — Obsolete: TypeDB multi-snapshot schema migration
+
+The historical `@card(0..1)` finding is in the
+[S04a.2 report](../../docs/s04a2-graph-header-batching.md). `740de42` removed
+that schema; `crates/chaosbox-pg/schema.sql` stores `snapshot_ids` as `text[]`.
+No TypeDB data migrates. This retires the migration gate, not the standalone
+requirement to preserve exact snapshots, identities and sealed evidence.
 
 ### [ ] S06 — Persisted workspace views
 Depends: S05.
-Invariant: exact workspace membership can be reconstructed solely from persisted TypeDB state.
+Invariant: exact workspace membership can be reconstructed solely from persisted PostgreSQL state.
 Exit: publish/read a version-bound view with complete membership validation and scope isolation.
-Likely scope: existing workspace engine, TypeDB view storage and one integration test target.
+Likely scope: existing workspace engine, PostgreSQL view storage and one integration test target.
 Verify: fresh-process reconstruction, absent/stale member rejection and interruption-safe visibility.
 
 ### [ ] S07 — Automatic bridge resolution
@@ -241,7 +243,7 @@ Verify: automatic positive bridge, two provider versions, ambiguity and blocked/
 
 ### [ ] S08 — Workspace MCP end-to-end
 Depends: S07.
-Invariant: normal MCP traversal uses persisted automatic TypeDB relationships.
+Invariant: normal MCP traversal uses persisted automatic PostgreSQL relationships.
 Exit: fresh-process source-backed traversal across projects, distinct provider versions and a blocked bridge.
 Likely scope: workspace MCP integration and required-server end-to-end tests.
 Verify: no reviewed workspace-artifact input and no preloaded memory graph; exact evidence, scope and omission assertions.
@@ -249,14 +251,14 @@ Verify: no reviewed workspace-artifact input and no preloaded memory graph; exac
 ## Session custody
 
 ### [ ] S09a — Native runtime feasibility
-Depends: S01b/S25a running-runtime findings; advance early, before the workspace phase completes.
+Depends: S25a as historical runtime evidence, not as the supported standalone tuple.
 Invariant: the proposed capture cursor/lifecycle works in the actual supported runtime.
 Exit: exact runtime/adapter capability matrix and a runnable native lifecycle proof.
 Likely scope: existing OpenCode extension/Chaosbox adapter tests and compatibility documentation.
 Verify: actual observed and intended runtime/package/adapter/config identities, supported/missing hook behavior, checkpoint/model-bound transmitted context, complete settlement and interruption/cursor recovery in isolation. Capability markers alone are insufficient.
 Handoff: [native capability report](../../docs/s09a-native-custody.md) and [receipt](../../docs/s09a-native-custody.json). The intended production `2.0.22+047c74e` package passes packaged-adapter checkpoint transmission, complete settlement, interrupted custody and restart/Unicode recovery (r10). The actual listener's `2.0.12+f18083c78e` package fails explicitly for missing `compaction.plan` in the same isolated packaged fixture (r11). Native core typing and the Promise-host regression pass against clean `db48c4233c` (1 test, 17 assertions). Live Jev assessment/publication is blocked by HTTP 402. The other worker has committed the cancellation patch; the current immutable consumer build, qualified producer pins and full profile remain pending. Parent S09a/S25b remain open; no serving transition or activation occurred.
 
-Later S09a evidence: the complete five-patch production package also passes the isolated lifecycle and injected-failure cleanup proofs. The [dependency-release blocker](../../docs/s09a-native-custody.md#dependency-release-qualification-blocker) remains distinct: refresh the owning published Pklr repair, then qualify/publish Fleetix and qualify Toolbelt before a fresh exact Canix reconciliation. Toolbelt's successful Nix matrix did not erase its failed dependency audit. Current immutable consumer gates and enabled live assessment/publication remain unqualified; the latter independently needs provider credits.
+The complete five-patch package also passed isolated lifecycle and injected-failure proof. The [Canix dependency-release blocker](../../docs/s09a-native-custody.md#dependency-release-qualification-blocker) is historical. Standalone runtime/adapter qualification remains open; enabled live assessment/publication still needs separate evidence and provider credits.
 
 ### [ ] S09b — Journal compatibility and recovery
 Depends: S09a, S05.
@@ -330,11 +332,11 @@ Exit: streaming removes redundant full copies without weakening any publication 
 Likely scope: store sealing/validation and fixed-identity/regression tests.
 Verify: duplicate/missing/conflicting members, historical seals, digest parity and isolated memory evidence.
 
-### [ ] S18 — Resumable TypeDB publication
+### [ ] S18 — Resumable PostgreSQL publication
 Depends: S17.
 Invariant: partial publication is invisible and recovery cannot overwrite a rival publication.
 Exit: durable bounded publication checkpoints reconcile crashes and uncertain commits.
-Likely scope: existing TypeDB publication engine and required-server recovery tests.
+Likely scope: existing PostgreSQL publication engine and required-server recovery tests.
 Verify: interruption at durable boundaries, exact retry, predecessor conflict and fresh-reader visibility.
 
 ### [ ] S19 — Shared evidence payloads
@@ -368,11 +370,11 @@ Exit: measured admission/concurrency/cache behavior respects the agreed client l
 Likely scope: existing worker/request controls and resource-policy tests.
 Verify: contention, cancellation, pressure, scope-safe reuse and bounded repeated-request growth.
 
-### [ ] S22b — TypeDB resource policy
-Depends: S22a, resolved S01b allocation/history evidence.
+### [ ] S22b — PostgreSQL resource policy
+Depends: S22a and a fresh standalone PostgreSQL baseline.
 Invariant: server/history/cache policy reduces measured costs while retaining required data and recovery.
 Exit: justified settings and lifecycle behavior pass on disposable/copied data before any live rollout scope.
-Likely scope: existing TypeDB configuration/lifecycle ownership and focused qualification evidence.
+Likely scope: PostgreSQL configuration/lifecycle ownership and focused qualification evidence.
 Verify: warm working set, retained history, interrupted recovery and complete source/graph/evidence preservation.
 
 ## Final qualification and consumption
@@ -391,31 +393,26 @@ Exit: pinned coding/workspace/custody tasks demonstrate answer quality, recovera
 Likely scope: existing task evaluation facilities and quality report.
 Verify: model/task identity, source citations, cross-project answers, requirements recovery and failures; invalidate S23/S24 on relevant changes.
 
-### [ ] S25 — Exact release and Canix consumption
-Depends: S23, S24 and explicit candidate release/consumer scope.
-Invariant: Canix consumes the qualified published bytes and compatible runtime tuple.
-Exit: required exact upstream checks, consumer compatibility repairs, guarded pin reconciliation and direnv evidence pass.
-Likely scope: scoped upstream release plus Canix declaration/lock/compatibility surfaces; split release and consumer work if too broad.
-Verify: exact hosted candidate completion, published outputs, native sidecars, scoped staging and consumer checks; preserve earlier Pkl blockers until actually repaired.
+### [ ] S25 — Exact standalone release qualification
+Depends: S23, S24 and explicit release scope.
+Invariant: supported clients consume the qualified package with a compatible runtime and adapter.
+Exit: required checks pass for the exact release bytes, with standalone CLI/MCP and supported compaction adapter evidence.
+Verify: source, output and runtime identities; packaged queries and custody/recovery with a disposable PostgreSQL backend. Keep deployment separate.
+
+### S25b — Obsolete: early Canix memory-only consumer qualification
+
+Canix `ac16bcbe9` retired the managed services and qualification checks;
+`d8c5bb330` dropped the input. Atlas/Pkl/direnv adoption is no longer a gate.
+S09a, S21 and S25 retain the standalone checkpoint, settlement, interruption,
+recovery and supported-adapter work; the old isolated proof does not close it.
+
+### S26 — Obsolete: non-activating Atlas candidate
+
+The same Canix retirement removed the managed build target. No Atlas build,
+publication or activation is implied; standalone resource and quality checks
+remain open under S23–S25.
 
 ### [x] S25a — Installed executable/source attribution
 Invariant: the observed managed MCP/runtime chain is bound to source-backed executable evidence.
 Handoff: [report](../../docs/s25a-installed-provenance.md) and [receipt](../../docs/s25a-installed-provenance.json). Operator derivation excerpt binds the installed output to its filtered source; all 151 files match archived `e6698a34c380b11c0216f3157a548868b7823f79`. Pre-fix CLI/MCP export calls explain the 10,000-node failure.
 Boundary: full derivation/build flags and a unique original Git revision remain unproven. No native custody qualification or consumer promotion is implied.
-
-### [ ] S25b — Early memory-only Canix consumer qualification
-Depends: S02/S25a, qualified published memory-only revisions and the existing scoped consumer authorization; independent of broader architecture release. S09a is an explicit gate for native acceptance; pin/Pkl preparation may proceed earlier.
-Invariant: the exact enabled Atlas native runtime/adapter/custody tuple consumes qualified published bytes.
-Exit: Colibri retirement preserves GGUF inference/fetch validation and Atlas lifecycle/health policy; current native Pkl constraints/registered sidecars, fresh guarded pin reconciliation and explicit direnv preparation evidence pass.
-Likely scope: Canix Pkl compatibility and selected declaration/lock updates, then existing native qualification gates.
-Verify: actual model-bound context/checkpoint, settlement and interruption/recovery; copied-archive compatibility when formats change. Qualify compaction/live assessment/publication as enabled in the declared tuple. The observed serving configuration has no compaction adapter entry and does not establish this result.
-Handoff: then perform the previously authorized bounded non-activating Atlas production build with exact derivation/output/cache/log evidence. This does not close S23/S24 or broader S25/S26. Live MCP acceptance needs a separately authorized consumer transition and fresh executable-chain verification; do not merge the two draft upstream PRs as a shortcut.
-
-Release unblock: refresh the owning Pklr registry release and exact required CI, then qualify/publish Fleetix, adapt/requalify Toolbelt and regenerate the revision-bound Canix reconciliation request. Preserve the complete five-patch isolated package evidence while qualifying the current immutable consumer tuple. Resolve the independent HTTP-402 assessment blocker when live assessment is enabled. A candidate containing the reviewed ordinary MCP/reader changes also requires S02c.4/S02b.4; the earlier memory-only candidate retains its own exact scope and authorization.
-
-### [ ] S26 — Non-activating Atlas candidate
-Depends: S25 and non-activating build authorization.
-Invariant: actual Atlas production outputs match the qualified source/runtime inputs.
-Exit: bounded Canix build/private publication succeeds with exact derivation/output/log evidence and no activation.
-Likely scope: Canix qualification receipts; source fixes only when a concrete gate failure requires them.
-Verify: canonical checkout/pins, approved environment, actual production output and cache evidence. Activation is not part of this workcard.

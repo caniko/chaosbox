@@ -11,10 +11,10 @@ in-memory backend.
 The database only ever performed keyed upserts, build-membership joins, a
 compare-and-swap active pointer, one-hop edge lookups, substring matching,
 keyset paging and one count. Traversal, ranking and analytics already ran in
-Rust. For that, TypeDB cost 13–14 GiB RSS plus 23–25 GiB swap on Atlas, about
-1 TB written in 43 hours (an unpruned WAL), `[REX1]` read failures during
-publication, and a forked binary with a temporary nixpkgs pin. The 0.1
-measurements remain in the dated `s0*` reports.
+Rust. The former Atlas TypeDB deployment used 13–14 GiB RSS plus 23–25 GiB
+swap, wrote about 1 TB in 43 hours (an unpruned WAL), and saw `[REX1]` read
+failures during publication. It ran a forked binary with a temporary nixpkgs
+pin. The dated `s0*` reports retain those historical measurements.
 
 ## Connection
 
@@ -23,10 +23,11 @@ measurements remain in the dated `s0*` reports.
 | `CHAOSBOX_DATABASE_URL` | libpq key=value or URL. Every host must be a unix socket directory or loopback (sessions use no TLS). |
 | `CHAOSBOX_DB_BACKEND=postgres` | `run` publishes to the database; otherwise it uses the disposable in-memory store. |
 
-On Atlas the connection is `host=/run/postgresql dbname=chaosbox` with peer
-authentication, so no password exists. Readers set
-`default_transaction_read_only`; a real read-only boundary is a role granted
-only `SELECT`. pgvector is not a trusted extension: an operator creates it
+A standalone deployment can use `host=/run/postgresql dbname=chaosbox` with
+peer authentication and no password. This was also the former Atlas setup,
+retired from Canix in `ac16bcbe9`. Readers set `default_transaction_read_only`;
+use a separate role granted only `SELECT` to enforce read-only access.
+pgvector is not a trusted extension: an operator creates it
 once (`CREATE EXTENSION vector`, done by the NixOS module in
 `postgresql-setup`), and `db migrate` only verifies it.
 
@@ -86,7 +87,7 @@ its sealed evidence, and every failure degrades retrieval to lexical.
 | Variable | Meaning |
 |---|---|
 | `CHAOSBOX_EMBED_URL` | OpenAI-compatible `/v1/embeddings` URL; loopback only, because private session text is sent to it. Unset disables embeddings. |
-| `CHAOSBOX_EMBED_MODEL` | Model name sent to the endpoint (Atlas: `qwen3-embedding-8b`). |
+| `CHAOSBOX_EMBED_MODEL` | Model name sent to the endpoint (the former Atlas deployment used `qwen3-embedding-8b`). |
 | `CHAOSBOX_EMBED_TIMEOUT_MS` | Query embedding deadline, default 2000. A cold model load past it yields lexical results. |
 
 The nearest-neighbour read is an exact scan of one build's embedded entities.

@@ -55,10 +55,12 @@ package and record any downstream adoption blocker.
 
 ## Verification order
 
-First prove normalization against adversarial and actual compiler fixtures;
-then prove zero-model publication and TypeDB readback. Finally exercise the
-real TS plugin/Rust CLI/Nix package/Canix consumer path through the pilot and
-test stale inputs, absent targets, bounded traversal and scope enforcement.
+First prove normalization against adversarial and actual compiler fixtures.
+Then prove zero-model publication and PostgreSQL readback (`740de42` replaced
+TypeDB). Exercise the standalone TS plugin, Rust CLI and Nix package, including
+stale inputs, absent targets, bounded traversal and scope enforcement. The
+historical Canix pilot is not a release gate: Canix removed the integrations
+in `ac16bcbe9` and dropped the Chaosbox input in `d8c5bb330`.
 
 ## Boundaries
 

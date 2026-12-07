@@ -18,19 +18,23 @@ source evidence, scope boundaries, publication validation and recovery. A smalle
 returned context may be bounded; it must not conceal a smaller indexed corpus.
 Embeddings rank retrieval only and are never mandatory: every reader degrades to
 lexical results without them. Do not add a further graph/vector/cache backend.
-New architecture release, consumer pin changes and activation are separate task
-scopes, not consequences of creating this plan. S26 is explicitly non-activating.
+Standalone release qualification and deployment are separate scopes. The
+Canix-managed consumer and Atlas candidate gates are obsolete.
 
 Superseded 2026-10-24 (0.2.0): this plan originally kept TypeDB authoritative and
 forbade a vector backend. TypeDB provided only keyed upserts, joins, a
 compare-and-swap pointer and one-hop reads while costing 13–14 G RSS plus
 23–25 G swap, about 1 TB written per 43 h and REX1 read failures, so the operator
-chose PostgreSQL + pgvector with semantic retrieval. Evidence and workcards below
-that name TypeDB are historical; where a remaining workcard (S05.3, S06, S08,
-S18, S22b) names TypeDB persistence or policy, read it as the PostgreSQL backend.
-Real backend acceptance now uses the hermetic `live_pg_` tests
+chose PostgreSQL + pgvector (`740de42` in Chaosbox). TypeDB receipts are
+historical. S01b (TypeDB/Atlas attribution) and S05.3 (TypeDB schema migration)
+are obsolete, not passed; S06, S08, S18 and S22b retain their PostgreSQL work.
+Backend acceptance uses the hermetic `live_pg_` tests
 (`cargo test --workspace -- --ignored live_pg_`), each on its own disposable
 cluster.
+
+Canix `ac16bcbe9` retired the managed services, CLI and checks; `d8c5bb330`
+dropped the flake input. S25b and S26 are obsolete. S25 retains standalone
+release qualification; custody, compaction, extraction and S23/S24 remain open.
 
 ## Starting evidence
 
@@ -173,10 +177,10 @@ remain open. Earlier fixture receipts retain their recorded scope.
 Hydrating old endpoints alone is insufficient: clients must also start a new
 neighborhood at a returned historical endpoint without selecting current.
 
-S05 is split into **S05.1** workspace/evidence identities, **S05.2** complete
-knowledge generation/admission and replica-payload bindings, and **S05.3** the
-separate multi-snapshot schema migration. S03b.2/S04b cannot replace full-envelope
-validation using identity vectors or an exact build row alone.
+S05.1 covers workspace/evidence identities and S05.2 covers complete knowledge
+generation/admission and replica-payload bindings. S03b.2/S04b cannot replace
+full-envelope validation using identity vectors or an exact build row alone.
+S05.3 is no longer a prerequisite.
 
 1. **S02a → S02b.1 → S02b.2 → S02b.3 → S02c.1 → S02c.2 → S02c.3**, following S02/S03a:
    count-only explanations, directional backend pages, exact historical
@@ -192,14 +196,12 @@ validation using identity vectors or an exact build row alone.
 2. **S03b.1 and S04a** may proceed independently: investigate whole-generation
    validation/current eligibility before targeted knowledge implementation;
    measure graph connection/query reuse without waiting for knowledge schema
-   work. S03b.2/S04b follow the applicable contracts. S01b's remaining
-   allocation/history evidence stays open; agree numeric criteria from successful
-   repaired reads before final resource qualification.
+   work. S03b.2/S04b follow the applicable contracts. Agree numeric criteria
+   from measured standalone PostgreSQL reads before resource qualification.
 3. **Early S05a corpus → S05 → S06 → S07 → S08:** freeze a small versioned
     multi-project corpus, fix identity/evidence contracts, persist workspace
-    views, resolve evidence-backed bridges and prove fresh-process TypeDB traversal.
-    S05a's source/oracle preparation is complete. S01b's allocation/physical-storage
-    gate remains required before S05 and substantial schema/storage implementation.
+    views, resolve evidence-backed bridges and prove fresh-process PostgreSQL
+    traversal. S05a's source/oracle preparation is complete.
 4. **Early S09a → S09b → S10 → S11 → S12 → S13:** prove native compatibility and legacy
    restoration, then incremental custody/capture, deferred workers and exact
    source retrieval. S09a uses both actual and intended runtime identities and
@@ -209,24 +211,14 @@ validation using identity vectors or an exact build row alone.
    shared evidence using the contract already fixed in S05.
 6. **S20 → S21 → S22a → S22b:** audit whether an initial context proof can reuse
    existing references/continuation planning before S19, then one context assembler,
-   actual native consumption, measured client policy and measured TypeDB policy.
-7. **S23 + S24 → S25 → S26:** resource and quality qualification against the same
-   frozen candidate tuple, exact upstream/consumer qualification, non-activating
-   Atlas production build.
+   actual native consumption, measured client policy and measured PostgreSQL policy.
+7. **S23 + S24 → S25:** resource and quality qualification against the same
+   frozen standalone candidate tuple, then exact package and consumer checks.
 
-The previously authorized memory-only consumer path can run earlier as S25b:
-repair the concrete Pkl gate, refresh reconciliation requests, record explicit
-direnv preparation, and qualify the exact enabled native runtime/adapter/custody
-tuple. Its bounded non-activating Atlas build does not close the broader
-architecture release or S23/S24 qualification. Live MCP acceptance requires a
-separately authorized consumer transition and a fresh executable-chain check.
-S09a explicitly gates S25b native acceptance; pin/Pkl preparation can proceed
-before the isolated runtime/adapter proof is complete.
-The S09a report additionally retains the complete five-patch isolated package
-proof and the published-dependency blocker. Refresh the owning Pklr release,
-qualify/publish Fleetix and qualify Toolbelt before fresh Canix reconciliation;
-do not substitute a path/fork dependency for that release gate. Live assessment
-also requires the independently missing provider credits when enabled.
+The S09a report retains the isolated five-patch package proof and the former
+Canix dependency blocker as historical evidence. Qualify the supported
+standalone runtime and adapter independently; enabled live assessment still
+requires provider credits.
 
 Checkpoint after each phase: focused checks pass, evidence identifies the actual
 source/runtime, and no required check is failed, skipped or silently weakened.
@@ -234,9 +226,9 @@ Reassess scope using the new measurements before starting the next phase.
 
 ## Required corrections to the earlier conversational plan
 
-- S01b happens before substantial storage/schema work; do not defer server
-  allocation attribution to S22.
-- S08 requires automatic persisted TypeDB bridges/views, a fresh reader process,
+- S22b requires fresh PostgreSQL resource measurements; do not carry over
+  the old TypeDB allocation baseline as a prerequisite or a result.
+- S08 requires automatic persisted PostgreSQL bridges/views, a fresh reader process,
   distinct provider versions and a blocked bridge. The reviewed artifact pilot
   and a preloaded memory graph cannot satisfy it.
 - S05 fixes versioned evidence references/digests while preserving legacy identity;

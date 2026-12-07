@@ -1,8 +1,10 @@
 # Cutover and rollback (PostgreSQL)
 
-Chaosbox 0.2.0 replaces TypeDB with PostgreSQL 18 + pgvector (`chaosbox-pg`).
-Earlier cutovers (Gel → TypeDB, 2026-09-20/23) are history: their backends and
-gates were deleted, and this page records only what still applies.
+Chaosbox 0.2.0 replaced TypeDB with PostgreSQL 18 + pgvector (`740de42`).
+This records that cutover and the standalone procedure. Earlier Gel → TypeDB
+cutovers (2026-09-20/23) are historical. The former Canix/Atlas deployment is
+also historical: Canix retired the integration in `ac16bcbe9` and dropped its
+flake input in `d8c5bb330`.
 
 ## Data status: fresh start
 
@@ -33,8 +35,8 @@ hermetic `live_pg_*` tests):
 ## Switching a deployment
 
 1. Ensure the database, its owner role and `CREATE EXTENSION vector`
-   (`nixosModules.chaosbox` does all three; on Atlas the canix host config
-   owns the cluster).
+   (`nixosModules.chaosbox` does all three). With a shared primary, the host
+   operator owns the cluster, as in the former Atlas setup.
 2. Set `CHAOSBOX_DB_BACKEND=postgres` and `CHAOSBOX_DATABASE_URL` (unix socket
    or loopback only, e.g. `host=/run/postgresql dbname=chaosbox`); optionally
    `CHAOSBOX_EMBED_URL` / `CHAOSBOX_EMBED_MODEL` for semantic retrieval.

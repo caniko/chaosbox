@@ -1,5 +1,8 @@
 # Compiler evidence and impact pilot
 
+The checked pilot items below record historical results, not current
+PostgreSQL or standalone package qualification.
+
 - [x] Context receipt and protobuf normalization: reject stale source/config,
   escaping paths and malformed ranges; distinguish scoped locals, ambiguous
   targets and unresolved references. Verify with extract crate tests and real
@@ -15,14 +18,14 @@
   query and document observed coverage and limitations.
 - [x] Final checks: workspace tests, strict Clippy, changed-file treefmt,
   diff review and coherent local commits.
-- [ ] Nix package check: realize `.#chaosbox` and verify the packaged workspace
-  command with its bundled Git runtime. Currently blocked by another session's
-  shared Canix evaluation lock, including on retry.
+- [ ] Standalone Nix package check: realize `.#chaosbox` and verify the packaged
+  workspace command with its bundled Git runtime and PostgreSQL readback.
 
 Verification record: `docs/WORKSPACE_IMPACT.md`. Native workspace tests, the
 opt-in plugin/CLI experiment, disposable TypeDB 3.13.0 readback and mdBook pass.
-The real query returns seven endpoints and one scoped historical-evidence
-constraint; the Canix bridge remains blocked by its older Chaosbox revision pin.
+The historical query returned seven endpoints and one scoped constraint.
+The TypeDB readback was superseded by PostgreSQL (`740de42`); the old Canix
+bridge and revision-pin gate are obsolete (`ac16bcbe9`, `d8c5bb330` in Canix).
 
 ## Jev-first inference follow-up
 
@@ -48,7 +51,7 @@ constraint; the Canix bridge remains blocked by its older Chaosbox revision pin.
 - [x] Add credential-free `jev capabilities` and a research preflight before
   reserving attempts; replay successful cached receipts without invoking a CLI.
 - [x] Run full native/Python tests, strict Clippy, formatting and docs checks.
-- [ ] Validate the production package and record downstream adoption status.
+- [ ] Qualify the exact standalone release package and verify its supported consumers.
 
 2026-09-30 verification: 257 Rust tests pass (three existing opt-in tests remain
 ignored), 57 Python tests pass, strict workspace/all-target Clippy, changed-file
@@ -60,17 +63,18 @@ reports its policy and returns `auth` without provider access, and offline fixtu
 publication still succeeds. Artifact:
 `/data/scratch/tmp/opencode/chaosbox-jev-only-smoke-je98erem/smoke.json`.
 
-Production-package retry log:
-`/data/scratch/tmp/opencode/chaosbox-jev-only-package.log`. The shared evaluation
-lock is held by PID 164642 building
-`.#checks.x86_64-linux.stalwart016-proxy-vmtest`; the package and packaged Git/CLI
-checks remain pending. Canix still pins `a4dcdc2dc7f9bd82f22d2dc57f2f8c7a2aac0b0d`;
-the new CLI can be selected through `SESSION_RESEARCH_CHAOSBOX_BIN` until package
-adoption is completed. This follow-up is local and does not claim deployment.
+The historical package retry was blocked by a Canix evaluation lock, and the
+installed Canix package did not carry the new CLI. Neither is a current gate.
+The research runner can select the standalone binary with
+`SESSION_RESEARCH_CHAOSBOX_BIN`. No deployment is claimed.
 
-## Graphify retirement and Chaosbox cutover
+## Historical Graphify retirement and Canix cutover
 
-- [ ] Realize and adopt the production package; verify schema and CLI capabilities.
+The former Canix-managed package adoption and live Hermes verification gates
+are obsolete, not passed: Canix `ac16bcbe9` retired the integration and
+`d8c5bb330` removed the flake input. Standalone package qualification remains
+open above. The original source cutover did not prove runtime cleanup or outcomes.
+
 - [x] Repair scoped selection and forward source paths, privacy and destination consent.
 - [x] Transfer Canix selection policy and helpers to Chaosbox-owned integration names.
 - [x] Complete deterministic graph context/statistics and managed workspace/memory reads.
