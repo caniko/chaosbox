@@ -243,7 +243,7 @@ A `journal-v3/` receipt adds:
 {
   "kind": "supersession",
   "reason": "changed-after-boundary",
-  "supersedes": "<sha256 of the receipt file it replaces>",
+  "supersedes": "journal-v2/<id>.json",
   "provenance": {
     "boundary": "v1",
     "boundaryRecordSha256": "…",
@@ -258,8 +258,10 @@ A `journal-v3/` receipt adds:
 }
 ```
 
-- `supersedes` names a **receipt-file digest**, not a session id, so the verifier
-  can follow the chain and detect cycles.
+- `supersedes` names the exact prior **receipt path** (`journal-v2/<id>.json`
+  for the first supersession and the previous `journal-v3/` receipt path
+  thereafter; a SHA-256 digest is rejected with `LinkAgreement`), not a session
+  id, so the verifier can follow the chain and detect cycles.
 - `transfer.mechanism` is mandatory and must be one the verifier accepts. `native-import`
   is **not** acceptable for a supersession: it would 409, and if it ever succeeded it would
   silently mean "the session did not exist", which contradicts the receipt's claim that it
@@ -271,8 +273,8 @@ A `journal-v3/` receipt adds:
 | Rule | Expected result |
 |---|---|
 | Two receipts exist for one session | **not** an error — this is the normal case |
-| Effective receipt | the chain head: no other receipt declares `supersedes == this.sha256` |
-| `supersedes` names a digest in neither journal | **error** (dangling) |
+| Effective receipt | the chain head: no other receipt declares `supersedes == this.path` |
+| `supersedes` names a path in neither journal (or a digest instead of a path) | **error** (dangling / `LinkAgreement`) |
 | A walk from any receipt revisits a receipt | **error** (cycle) |
 | Destination digest ≠ effective receipt's `destinationDigest`, chain head exists | status **`superseded-unverified`** |
 | …and no chain head exists | status **`failed`** |

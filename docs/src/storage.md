@@ -63,7 +63,9 @@ advance their pointers with the same advisory-lock compare-and-swap.
 ## Embeddings
 
 Embeddings are derived data, never part of publication, its digest or its sealed
-evidence. Any embedding failure falls back to lexical retrieval.
+evidence. Retrieval-time embedding failures fall back to lexical retrieval
+(malformed embedding configuration is rejected instead: `AnyReader::pin` errors
+and PostgreSQL `chaosbox run` exits 1 before publication).
 
 - Extraction takes leading doc comments plus the definition, or a markdown
   heading and its first paragraph. The 1 KB cap fits one input into the
@@ -85,7 +87,7 @@ evidence. Any embedding failure falls back to lexical retrieval.
 
 | Variable | Meaning |
 |---|---|
-| `CHAOSBOX_EMBED_URL` | OpenAI-compatible `/v1/embeddings` URL; loopback only, because private session text is sent to it. Unset disables embeddings. |
+| `CHAOSBOX_EMBED_URL` | OpenAI-compatible `/v1/embeddings` URL; loopback only, because private session text is sent to it. Unset disables embeddings; setting it requires `CHAOSBOX_EMBED_MODEL`. |
 | `CHAOSBOX_EMBED_MODEL` | Model name sent to the endpoint (Atlas: `qwen3-embedding-8b`). |
 | `CHAOSBOX_EMBED_TIMEOUT_MS` | Query embedding deadline, default 2000. A cold model load past it yields lexical results. |
 

@@ -7,12 +7,13 @@ and structured challenges for human review.
 For synchronized intelligence, set `syncDirectory` to the operator-owned Chaosbox
 sync directory instead of `bundle` and keep `scope` and `repo` explicit.
 On each request, `chaosbox sync context|evidence` refreshes to the newest local
-TypeDB snapshot. The adapter pins the returned content digest, not filesystem
-metadata. On refresh failure, the adapter retains the last-good packet for that
-exact query and marks it degraded. If none exists, the session continues. See
-[peer synchronization](../../docs/PEER_SYNC.md) for enrollment and the background
-worker. The read-only CLI process resolves TypeDB credentials; the adapter
-does not open device or model keys.
+PostgreSQL replica snapshot. The adapter pins the returned content digest, not
+filesystem metadata. On refresh failure, the adapter retains the last-good
+packet for that exact query and marks it degraded. If none exists, the session
+continues. See [peer synchronization](../../docs/PEER_SYNC.md) for enrollment
+and the background worker. The read-only CLI process resolves PostgreSQL
+connection settings via `CHAOSBOX_DATABASE_URL`; the adapter does not open
+device or model keys.
 
 ## What it does
 

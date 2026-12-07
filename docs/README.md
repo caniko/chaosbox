@@ -6,7 +6,7 @@ Published mdBook sources live under [`docs/src/`](src/index.md) (see [`SUMMARY.m
 
 - [Capability matrix](CAPABILITY.md)
 - [Cutover and rollback (PostgreSQL)](CUTOVER.md)
-- [Source baseline](BASELINE.md)
+- [Source baseline](BASELINE.md) (historical 2026-10-03 branch consolidation provenance archived at [`b66d0e09/docs/BRANCH_CONSOLIDATION_20261003.md`](https://github.com/caniko/chaosbox/blob/b66d0e09bafa805da8066a587dbcaa3ab9c07e42/docs/BRANCH_CONSOLIDATION_20261003.md))
 - [Certified structural facts](STRUCTURAL_FACTS.md)
 - [Optional compiler evidence](COMPILER_EVIDENCE.md)
 - [Compiler indexer feasibility](INDEXER_FEASIBILITY.md)

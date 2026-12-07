@@ -159,8 +159,9 @@ per request, and caches last-good packets by exact repository/query/budget. Tool
 cannot select another identity directory or dispatch Jev.
 
 Snapshots describe local knowledge: `globally_current: false` means an offline
-peer may have unseen events. Retrieval remains bounded and lexical; an
-empty packet is not evidence of exhaustive recall.
+peer may have unseen events. Retrieval remains bounded and lexical by default
+(statement similarity is also used when embeddings are available); an empty
+packet is not evidence of exhaustive recall.
 
 ## Convergence and bounds
 

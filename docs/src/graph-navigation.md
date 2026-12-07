@@ -18,10 +18,12 @@ and snapshot IDs. Later publications cannot redirect an in-flight request.
 
 ## Context budgets
 
-Context seeds with case-insensitive lexical queries, then expands breadth-first
-in both directions over the graph's relationships (`bounded-lexical-bfs-v3`). It
-drops terms shorter than three characters and English function words unless
-nothing would remain.
+Context seeds with case-insensitive lexical queries (or fuses lexical and
+embedding seeds when embeddings contribute), then expands breadth-first in both
+directions over the graph's relationships (`bounded-lexical-bfs-v3` for lexical
+seeds, or `bounded-hybrid-bfs-v1` when embeddings contribute seeds). It drops
+terms shorter than three characters and English function words unless nothing
+would remain.
 "Who calls the hub" seeds on `calls` and `hub`, not every label containing "a".
 Name hits weigh double qualified-name/path hits. Returned edges retain their
 direction, relationship type and identity. A query accepts at most 2,048 bytes
@@ -30,8 +32,8 @@ and 32 distinct terms; depth is 1–6, nodes 1–200 and output characters 256�
 Seed queries fetch at most `max_nodes + 1` rows per term. The reader breaks ties
 by qualified name and entity ID before the backend limit, then ranks candidates
 by matched terms and ID. Expansion reads at most 2,000 relationship rows per
-request, plus saturation probes. TypeDB limits each directed query before
-merging both directions. Context never needs a complete graph export.
+request, plus saturation probes. PostgreSQL reads both directions in one
+ordered, limited query. Context never needs a complete graph export.
 
 `truncated` is true when candidate, expansion, node or character limits omit
 data. Character trimming removes the lowest-priority nodes and their incident
@@ -41,8 +43,8 @@ dependency or relationship.
 
 ## Analytics (`leiden-v1`)
 
-Schema version 8 stores a bounded `navigation-json` packet with each immutable
-graph build. Publication computes it once; readers fetch it without
+PostgreSQL stores a bounded `navigation` packet in `graph_builds` with each
+immutable graph build. Publication computes it once; readers fetch it without
 reprojecting the source graph. It retains up to 200 entries per list and
 200 member IDs per community, with explicit omission counts and an 8 MiB cap.
 The same build yields the same bytes, with no model, embedding or network access.
