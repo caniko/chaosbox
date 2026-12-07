@@ -102,9 +102,11 @@ that is not yet implemented.
   byte-reproducible, narrowed by `--community` or `--query`, with HTML and
   Mermaid collapsing large graphs to communities after the bounded export
   succeeds.
-- Agent and git integration (`docs/src/agent-integration.md`): `install` /
-  `uninstall` for Claude Code, OpenCode and Codex (MCP registration plus a
-  guidance block, never clobbering foreign or managed files), legacy
+- Agent and git integration (`docs/src/agent-integration.md`): user-scope
+  `install` / `uninstall` for OpenCode and Codex MCP registration plus Claude
+  Code hook setup (for Claude Code, `install` prints the MCP registration
+  command rather than running it; never clobbering foreign or managed files),
+  per-project `enable` / `disable` for guidance blocks, legacy
   `hook install` (fires only with `CHAOSBOX_DB_BACKEND=typedb`, does not
   refresh PostgreSQL), `watch`, name-or-id
   entity arguments with exit codes 3 (ambiguous) and 4 (absent), and a local

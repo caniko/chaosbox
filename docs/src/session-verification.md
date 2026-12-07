@@ -300,10 +300,12 @@ For a clean pass, `chain_errors`, `missing`, `digest_mismatch`,
 must all be empty.
 The pass also requires `quick_check == "ok"` and `foreign_key_violations == 0`.
 
-`digest_mismatch` versus `superseded_unverified`: at chain depth 1, a digest
-disagreement means the base attestation is broken. Above depth 1, it means
-the session changed again after the head receipt and needs re-verification.
-Both fail the pass; the list tells the operator which occurred.
+`digest_mismatch` versus `superseded_unverified`: both report a destination
+digest disagreement with the effective receipt and both fail the pass. At chain
+depth 1, the mismatch is recorded in `digest_mismatch`; above depth 1, it is
+recorded in `superseded_unverified` (which indicates a digest mismatch at chain
+depth > 1—for example a later session change or an incorrect head receipt—and
+requires re-verification).
 
 `clean()` is about *what was checked*. `complete` is about *how much was
 selected*. `succeeded` requires `clean()` plus either `complete` or an

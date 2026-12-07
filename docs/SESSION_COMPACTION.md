@@ -57,7 +57,7 @@ record and latest user anchor. An anchor change restores the record.
 
 ## Enable
 
-Build Chaosbox and apply the current packaged schema (version 8):
+Build Chaosbox and apply the current packaged PostgreSQL schema:
 
 ```sh
 cargo build --locked -p chaosbox

@@ -265,10 +265,11 @@ A `journal-v3/` receipt adds:
   the `LinkAgreement` check; a syntactically valid but unexpected path fails
   with `LinkAgreement`, while an expected path whose receipt file is missing
   fails with `DanglingSupersession`.
-- `transfer.mechanism` is mandatory and must be one the verifier accepts. `native-import`
-  is **not** acceptable for a supersession: it would 409, and if it ever succeeded it would
-  silently mean "the session did not exist", which contradicts the receipt's claim that it
-  changed.
+- `transfer.mechanism` is required by campaign policy (note that `sessions verify`
+  / `Receipt::validate` does not inspect `transfer`, so the verifier does not
+  enforce this rule). `native-import` is **not** acceptable for a supersession:
+  it would 409, and if it ever succeeded it would silently mean "the session did
+  not exist", which contradicts the receipt's claim that it changed.
 - Base receipts (`journal-v2/`) gain **no** new field. They have no `supersedes`.
 
 ### 4.2 Resolution rules (§3.1 restated as testable assertions)

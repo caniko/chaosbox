@@ -105,7 +105,8 @@ Expected: exit `0`, `sessions_verified: 7644`, `complete: true`,
 
 ## Re-run after verifier hardening
 
-The gate ran again after the verification contract (`docs/SESSION_VERIFICATION.md`)
+The gate ran again after the verification contract (historically
+`docs/SESSION_VERIFICATION.md`, now [docs/src/session-verification.md](docs/src/session-verification.md))
 and verifier hardening landed on the same branch. The campaign didn't change;
 the verifier must prove more before it can return `0`.
 
