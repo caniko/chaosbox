@@ -216,8 +216,8 @@ are a hard error, not a skipped check.
 
 ## 3. Consistency mode
 
-The pass opens each database read-only and starts a read transaction before
-the first query:
+The pass opens each database read-only and runs verification reads inside a
+snapshot transaction:
 
 - The verifier reads `data_version_before`, issues deferred `BEGIN`, then reads
   `sqlite_master` to establish the snapshot (SQLite takes no snapshot until the
@@ -226,11 +226,12 @@ the first query:
   **one snapshot** of the destination, reported as `consistent_read`.
 - Each source snapshot and `recovered-rows.db` get their own transaction, so
   an `inputDigest` recomputation does not straddle a rewrite of a 27 GB file.
-- The pass reads `PRAGMA data_version` before the transaction opens and after
-  it commits. It is a **per-connection change counter**, not a database
-  identifier: unrelated databases share values, and it resets with the
-  connection. `snapshot.concurrent_write` reports whether this connection
-  observed another connection commit to this file between the two reads.
+- For the destination connection, the pass reads `PRAGMA data_version` before
+  the transaction opens and after it commits. It is a **per-connection change
+  counter**, not a database identifier: unrelated databases share values, and
+  it resets with the connection. `snapshot.concurrent_write` reports whether
+  the destination connection observed another connection commit to that file
+  between those two reported counter readings.
 - Because `data_version_before` is taken before `BEGIN`, it is not sampled
   atomically with the snapshot. Reads *inside* the transaction all see one
   snapshot; only the bookend comparison is approximate, which is a second

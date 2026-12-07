@@ -22,15 +22,18 @@ device or model keys.
 - **Selective injection:** a `context` hook derives bounded lexical terms from
   the latest user message and shells out to the configured mode's context
   command (`chaosbox intelligence context`, `chaosbox sync context`, or
-  `chaosbox federation --config ... context`; read-only, no credentials). It
-  appends non-empty packets to the model call, marked as historical evidence. In
+  `chaosbox federation --config ... context`). The adapter invokes read-only
+  commands and does not manage credentials; sync uses the configured PostgreSQL
+  connection, and federation peers authenticate through SSH. It appends
+  non-empty packets to the model call, marked as historical evidence. In
   bundle and sync modes, a failed refresh can still inject a degraded last-good
   packet for that exact request; the hook skips injection silently only when no
   usable packet is available.
 - **Evidence drill-down:** `chaosbox_evidence` invokes the configured mode's
   evidence command (`chaosbox intelligence evidence`, `chaosbox sync evidence`,
   or `chaosbox federation --config ... evidence`) for source occurrences,
-  contradictions, supersession, and typed receipts.
+  contradictions, supersession, and typed receipts (federation returns
+  permission-filtered relationships and receipt projections, not full receipts).
 - **Challenges:** `chaosbox_challenge` validates and stores structured proposals
    (`incorrect` | `inapplicable` | `needs-scope-exception`). Humans resolve them
    (uphold, amend, supersede, scoped exception); challenges never change the bundle.
