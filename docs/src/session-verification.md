@@ -62,10 +62,10 @@ After the canonical run, two more pins extend the inventory without weakening
 reconciliation. Each new receipt must trace to the pin that authorizes it:
 
 - **Variants** (`variants_expected`): `journal-v3/identity-v3.json` pins
-  `mappingDigest` over the staged `variants-mapping.json`. The pass
-   recomputes the digest and reads the authorized session ids from the mapping.
-   An unauthorized variant receipt goes in `unexpected_receipts`, just like a
-   canonical one.
+  `mappingDigest` over the absolute clean `mappingFile` path (the staged
+  `variants-mapping.json` in an applied run). The pass recomputes the digest
+  and reads the authorized session ids from that file. An unauthorized variant
+  receipt goes in `unexpected_receipts`, just like a canonical one.
 - **Delta-new** (`delta_expected`): `journal-v3/identity-delta.json` must
   carry at least one chain field. Each must name the campaign's actual
   `journal-v3/identity-v3.json` with its current SHA-256, not another path.
@@ -210,9 +210,10 @@ receipt fields and database row order rather than from the driver's mapping:
   (`mapping-entry`).
 
 Failures go in `remap_mismatch` and fail `clean()`. Once per pass, verification
-recomputes `mappingDigest` over the staged mapping and requires `mappingFile`
-to name that exact path. Variant receipts without `journal-v3/identity-v3.json`
-are a hard error, not a skipped check.
+requires `mappingFile` to be an absolute clean path (no `.` or `..` components)
+and recomputes `mappingDigest` over that file (placement of the staged copy is
+checked by the G3 procedure, not the verifier). Variant receipts without
+`journal-v3/identity-v3.json` are a hard error, not a skipped check.
 
 ---
 

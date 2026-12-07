@@ -4,7 +4,8 @@
 `sessions adopt` / `sessions install` / `sessions rollback` in
 `crates/chaosbox/src/sessions/cli.rs`, wrapping the pinned tools
 (`install.mjs`, `rollback.mjs`, `preserve-check.mjs`, `hm-generation.mjs`) with
-unit/integration coverage in `crates/chaosbox/src/sessions/`. Campaign
+unit tests in `crates/chaosbox/src/sessions/` and integration tests in
+`crates/chaosbox/tests/sessions.rs` and `crates/chaosbox/tests/sessions_cli.rs`. Campaign
 qualification and all §6 sign-off rows remain pending (see §6 and the runbook
 for campaign prerequisites and rehearsals).
 
