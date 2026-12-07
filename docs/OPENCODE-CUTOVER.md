@@ -72,7 +72,7 @@ Tools in `cutover-c/`, one job each, each its own process:
 |---|---|---|---|
 | 1.1 | Tooling | `command -v node flock sha256sum alejandra nix-instantiate` | all present |
 | 1.2 | Disk headroom | `df -h /home /data/scratch` | ≥ 30 G free on `/home` (target holds 12.57 G + backup) |
-| 1.3 | Interfaces signed off | Session D on `adopt`/`install`, Session A on journal-v3 | signed |
+| 1.3 | Interfaces signed off | All eight rows in [`SESSIONS-ADOPT-INSTALL.md` §6](./SESSIONS-ADOPT-INSTALL.md#6-sign-off) (Sessions A, B, and D) | all 8 signed before campaign execution |
 | 1.4 | Variant IDs deterministic | Session B, §3.5 assertions | 204 materialised, ids disjoint |
 | 1.5 | Verifier resolves chains | Session A, §3.1 both directions | each session reported once |
 | 1.6 | `reconciliation.json` digest | `sha256sum` | `7ecd9b6e3f979d0981cc5963b3db9787d89edad9dc911a6788c67f6456112049` |
@@ -183,9 +183,11 @@ the stores were still growing — the point of recomputing at the boundary):
 
 Composition: `7644 + 204 + 65`. Never `7848 + delta`.
 
-`build-final-counts.mjs` sums the three terms from `reconciliation.json` and
-`delta-inventory.json`; the resulting sum is checked against the output file
-afterward. Regenerate the chain with these three commands:
+`build-final-counts.mjs` sums the three terms from their three distinct inputs:
+canonical from `reconciliation.json`, delta-new from `delta-inventory.json`, and
+variants from Session B's digest-pinned `--variants` artifact; the resulting sum
+is checked against the output file afterward. Regenerate the chain with these
+three commands:
 
 ```bash
 C=/data/scratch/tmp/opencode/cutover-c
@@ -267,10 +269,12 @@ Two receipts for one session is normal. A **cycle** or a **dangling pointer** is
 **Verify 4.2** — rehearse on **copies** first (§3.1 requires it): the supersession receipt is
 written, and the verifier resolves correctly from both the old head and the new head.
 
-**Verify 4.3** — `chaosbox sessions verify` reports each of the 7 913 sessions **exactly
-once**, with `integrityVerified` set only when `quick_check` and `foreign_key_check` both
-pass and the recomputed `sessionHash(destination, id)` equals the *effective* receipt's
-`destinationDigest`.
+**Verify 4.3** — `chaosbox sessions verify` (run **without** `--allow-partial`)
+exits `0` with `complete: true` and `sessions_verified` equal to the finalized
+`finalCounts.sessions` from `final-counts.json` (not the preliminary `7 913`),
+after verifying SQLite integrity (`quick_check` and `foreign_key_check`) and
+checking each session's recomputed `sessionHash(destination, id)` against its
+*effective* receipt's `destinationDigest`.
 
 ---
 
@@ -288,7 +292,7 @@ All must pass before §6 runs. This is the last point at which proceeding is che
 | 5.6 | Credentials baseline recorded | `preserve-check.mjs --phase baseline` exit 0 |
 | 5.7 | Boundary 3 record exists and is chained | Verify 2.3 |
 | 5.8 | Rollback input present | `hm-generation.mjs --record … --read` exit 0 |
-| 5.9 | Interfaces signed | Sessions D and A |
+| 5.9 | Interfaces signed | All eight sign-off rows in [`SESSIONS-ADOPT-INSTALL.md` §6](./SESSIONS-ADOPT-INSTALL.md#6-sign-off) (Sessions A, B, and D) signed before campaign execution |
 
 **Verify 5** — every row above exits 0. Any non-zero stops the run here, where nothing has
 been replaced yet.
