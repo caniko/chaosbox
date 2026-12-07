@@ -241,8 +241,11 @@ snapshot transaction:
 
 `concurrent_write` is informational. SQL reads inside each database's
 transaction see one consistent snapshot of that database (not a cross-database
-atomic snapshot); raw and converted boundary file hashes are checked separately
-before opening the SQLite read transaction and rely on frozen inputs. `true`
+atomic snapshot); when `--sources` is passed, raw and converted boundary file
+hashes are checked separately before opening the boundary source read
+transaction (the destination transaction is already open) and rely on frozen
+inputs. Without `--sources`, verification checks the receipt's binding fields
+without hashing those boundary files. `true`
 reports a change observed between the two `PRAGMA data_version` counter
 readings on the destination connection (not proof that the change occurred
 after the snapshot was established). Rerun verification before relying on a

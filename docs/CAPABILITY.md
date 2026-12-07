@@ -99,12 +99,14 @@ that is not yet implemented.
   `query report` renders Graphify's `GRAPH_REPORT.md` with runnable reads.
   Exports (`query export --format html|mermaid|graphml|cypher|wiki`): offline
   interactive HTML, Mermaid, GraphML, Cypher and a Markdown/Obsidian wiki,
-  byte-reproducible, narrowed by `--community` or `--query`, collapsing to
-  communities instead of refusing large graphs.
+  byte-reproducible, narrowed by `--community` or `--query`, with HTML and
+  Mermaid collapsing large graphs to communities after the bounded export
+  succeeds.
 - Agent and git integration (`docs/src/agent-integration.md`): `install` /
   `uninstall` for Claude Code, OpenCode and Codex (MCP registration plus a
-  guidance block, never clobbering foreign or managed files), `hook install`
-  for background refresh on commit/merge/branch switch, `watch`, name-or-id
+  guidance block, never clobbering foreign or managed files), legacy
+  `hook install` (fires only with `CHAOSBOX_DB_BACKEND=typedb`, does not
+  refresh PostgreSQL), `watch`, name-or-id
   entity arguments with exit codes 3 (ambiguous) and 4 (absent), and a local
   JSONL usage ledger for every CLI query and MCP call.
   Context seeding drops short terms and function words (Graphify rule). See
@@ -112,7 +114,7 @@ that is not yet implemented.
 - Shared read-only queries (search/lookup/neighbors/path/evidence/status/diff/
   export/explain/context/stats/community/report), deterministic + Graphify-compatible export,
   backend-backed `GraphReader` with per-request active-build pinning and
-  capped projections. Full MCP handshake (`initialize` negotiation, paginated
+  capped projections. Full MCP handshake (`initialize` negotiation, single-page
   `tools/list` with `inputSchema`, validated `tools/call`, JSON-RPC errors);
   closed read-only tool set rejected before connecting (writes, migrations,
   and model tools rejected, no Jev creds, no prose evidence)

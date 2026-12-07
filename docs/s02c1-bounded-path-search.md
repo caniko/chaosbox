@@ -8,7 +8,7 @@ Transport cancellation/framing, backpressure, cleanup and persistent-MCP retenti
 measurements belong to S02c.3.
 
 See the [receipt](s02c1-bounded-path-search.json) and the
-[parent workcard](../tasks/session-efficiency/todo.md#--s02c--bounded-path-expansion-and-request-cost).
+[parent workcard](../tasks/session-efficiency/todo.md#x-s02c--bounded-path-expansion-and-request-cost).
 
 ## Implementation and contract
 

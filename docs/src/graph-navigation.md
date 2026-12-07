@@ -85,7 +85,9 @@ complete bounded export instead of the stored packet; larger values give
 smaller communities. Export fallbacks have no sealed classes, so relations of
 builds with decision or resolved relationships count as `unknown` there.
 The reader recomputes packets from older algorithms the same way. If the
-build exceeds the export cap, it serves the stale packet with a `refresh` hint.
+build exceeds the export cap at the default resolution, it serves the stale
+packet with a `refresh` hint; at a non-default resolution, it returns an
+export-cap error to the caller.
 
 `query report` (MCP `report`) renders the same packet as Markdown, Graphify's
 `GRAPH_REPORT.md`, printing every cited ID next to its CLI read and MCP call.

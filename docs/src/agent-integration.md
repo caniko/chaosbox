@@ -79,8 +79,10 @@ The hooks are `post-commit`, `post-merge`, and `post-checkout` on branch
 switches. The hook directory comes from `git rev-parse --git-path hooks`, so
 `core.hooksPath` and linked worktrees work. Installation appends the block to
 existing shell hooks. Uninstall removes the managed block. It deletes the hook
-if only `#!/bin/sh` and a newline remain. If installation added a missing final
-newline, uninstall leaves it in place. The installer refuses non-shell hooks, restricts
+if only `#!/bin/sh` and a newline remain (including a pre-existing file that
+contained only `#!/bin/sh` without a newline, since installation adds the
+newline). If the hook file is kept and installation added a missing final
+newline, uninstall leaves that newline in place. The installer refuses non-shell hooks, restricts
 arguments to a shell-safe character set, and single-quotes them.
 
 Hooks start `chaosbox run . --no-decisions` in the background, so git never
