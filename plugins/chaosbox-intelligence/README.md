@@ -6,11 +6,13 @@ and structured challenges for human review.
 
 For synchronized intelligence, set `syncDirectory` to the operator-owned Chaosbox
 sync directory instead of `bundle` and keep `scope` and `repo` explicit.
-On each request, `chaosbox sync context|evidence` refreshes to the newest local
-PostgreSQL replica snapshot. The adapter pins the returned content digest, not
-filesystem metadata. On refresh failure, the adapter retains the last-good
-packet for that exact query and marks it degraded. If none exists, the session
-continues. See [peer synchronization](../../docs/PEER_SYNC.md) for enrollment
+On each request, `chaosbox sync context` and `chaosbox sync evidence` read the
+newest local PostgreSQL replica snapshot. For `sync context`, the adapter pins
+the returned content digest (not filesystem metadata) and, on refresh failure,
+retains the last-good packet for that exact query and marks it degraded (if none
+exists, the session continues). `sync evidence` reads the current snapshot
+directly and reports failure with no cache fallback. See
+[peer synchronization](../../docs/PEER_SYNC.md) for enrollment
 and the background worker. The read-only CLI process resolves PostgreSQL
 connection settings via `CHAOSBOX_DATABASE_URL`; the adapter does not open
 device or model keys.

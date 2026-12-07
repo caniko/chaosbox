@@ -19,9 +19,10 @@ and snapshot IDs. Later publications cannot redirect an in-flight request.
 ## Context budgets
 
 Context seeds with case-insensitive lexical queries (or fuses lexical and
-embedding seeds when embeddings contribute), then expands breadth-first in both
-directions over the graph's relationships (`bounded-lexical-bfs-v3` for lexical
-seeds, or `bounded-hybrid-bfs-v1` when embeddings contribute seeds). It drops
+embedding seeds when vector lookup succeeds, even if it returns no seeds), then
+expands breadth-first in both directions over the graph's relationships
+(`bounded-lexical-bfs-v3` for lexical-only retrieval, or `bounded-hybrid-bfs-v1`
+when vector lookup succeeds, even if it returns no seeds). It drops
 terms shorter than three characters and English function words unless nothing
 would remain.
 "Who calls the hub" seeds on `calls` and `hub`, not every label containing "a".
@@ -109,8 +110,10 @@ chaosbox query export --repo canix --format html --community community:ID
 ```
 
 Every format renders the bounded export (10,000 nodes / 20,000 edges) in
-canonical id order, yielding the same bytes for the same build. `--out`
-replaces its target atomically. `--community` (an id from `query stats` at the
+canonical id order, yielding the same bytes for the same build. Single-file
+exports replace their target atomically. Wiki export requires `--out DIR`,
+replaces each generated file atomically, and leaves other files in the
+directory untouched. `--community` (an id from `query stats` at the
 same `--resolution`) and `--query` (bounded lexical context, depth 2, 200
 nodes) narrow any format.
 

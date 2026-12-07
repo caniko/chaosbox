@@ -80,7 +80,8 @@ and PostgreSQL `chaosbox run` exits 1 before publication).
 - `search` and `context` fuse the lexical ranking (exact name, prefix,
   substring) with the build's nearest embedded entities using reciprocal
   rank fusion (k = 60). `context` reports `"semantic": true` and algorithm
-  `bounded-hybrid-bfs-v1` when vectors contributed.
+  `bounded-hybrid-bfs-v1` when vector lookup succeeds, even if it returns no
+  seeds.
 - MCP `intelligence_context` over the current replica snapshot and
   `compaction context` fuse word overlap with statement similarity above a
   0.3 cosine floor. Bundle files, federation and assessment stay lexical.
