@@ -56,7 +56,9 @@ Tools in `cutover-c/`, one job each, each its own process:
 2. **Native import is create-only (409)** with `MAX_IMPORT_MESSAGES = 8192`. It cannot
    express an *update*, which is why changed sessions become supersession receipts.
 3. **Counts are never arithmetic on `7848 + delta`.** They are recomputed from
-   `reconciliation.json` plus a fresh delta taken at the final boundary.
+   all three §3 sources: canonical from `reconciliation.json`, variants from
+   Session B's digest-pinned `--variants` artifact, and delta-new from a fresh
+   delta inventory taken at the final boundary.
 4. **The canary is written by four concurrent workstreams.** It grew 15 → 28 sessions and
    1720 → 2483 messages *during a single preparation session*, and delta-new moved 63 → 65
    over the same window. Every figure below is point-in-time and must be recomputed after
@@ -74,7 +76,7 @@ Tools in `cutover-c/`, one job each, each its own process:
 | 1.2 | Disk headroom | `df -h /home /data/scratch` | ≥ 30 G free on `/home` (target holds 12.57 G + backup) |
 | 1.3 | Interfaces signed off | All eight rows in [`SESSIONS-ADOPT-INSTALL.md` §6](./SESSIONS-ADOPT-INSTALL.md#6-sign-off) (Sessions A, B, and D) | all 8 signed before campaign execution |
 | 1.4 | Variant IDs deterministic | Session B, §3.5 assertions | 204 materialised, ids disjoint |
-| 1.5 | Verifier resolves chains | Session A, §3.1 both directions | each session reported once |
+| 1.5 | Verifier resolves chains | Session A, §3.1 both directions | one effective receipt per session; aggregate `sessions_verified` matches finalized count |
 | 1.6 | `reconciliation.json` digest | `sha256sum` | `7ecd9b6e3f979d0981cc5963b3db9787d89edad9dc911a6788c67f6456112049` |
 | 1.7 | Frozen driver byte-identical | `sha256sum assemble-canonical-history.mjs` | `62f6fb3544875b4f22c63d3df315e2c7d5106eff21bedc26c7e1fd696b9f6604` |
 | 1.8 | `sessionHash` behaviour unchanged | `history-transfer-support.mjs` review | unchanged |
@@ -269,6 +271,13 @@ Two receipts for one session is normal. A **cycle** or a **dangling pointer** is
 **Verify 4.2** — rehearse on **copies** first (§3.1 requires it): the supersession receipt is
 written, and the verifier resolves correctly from both the old head and the new head.
 
+Before running Verify 4.3, publish `journal-v3/identity-delta.json` (`version: 3`,
+`journal: "journal-v3"`) alongside the campaign's `journal-v3/identity-v3.json`,
+carrying path-and-SHA-256 pins to both `journal-v3/identity-v3.json`
+(`supersedesIdentityFile` or `variantIdentity`) and the finalized
+`delta-inventory.json` (`deltaInventory`). Without `journal-v3/identity-delta.json`,
+`chaosbox sessions verify` does not admit the delta-new session IDs.
+
 **Verify 4.3** — `chaosbox sessions verify` (run **without** `--allow-partial`)
 exits `0` with `complete: true` and `sessions_verified` equal to the finalized
 `finalCounts.sessions` from `final-counts.json` (not the preliminary `7 913`),
@@ -422,7 +431,7 @@ therefore not the gate; the unit build above is.
 | 8.5 | Message count | equals `final-counts.json` |
 | 8.6 | Known session reads back through the **native API** | paginates to completion |
 | 8.7 | Variants readable natively | all 204, not merely counted |
-| 8.8 | `chaosbox sessions verify` | each session exactly once (Verify 4.3) |
+| 8.8 | `chaosbox sessions verify` | exit `0` without `--allow-partial`, `complete: true`, and `sessions_verified == finalCounts.sessions` (Verify 4.3) |
 | 8.9 | **Credentials** | `preserve-check.mjs --phase verify` exit 0 |
 | 8.10 | Store location | `~/.local/share/opencode/opencode.db`, no `-v2-canary` path |
 

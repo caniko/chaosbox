@@ -127,7 +127,7 @@ no leading zeros — so `<id>.0.json` is not a receipt name at all.
 The distinction matters most for `supersedes`: treating a mistyped field as
 absent used to turn a supersession into a base receipt.
 
-Verification requires a bare name for `source` because [`Campaign::source`]
+Verification requires a bare name for `source` because `Campaign::source`
 joins it into a path. A separator could point verification at any file
 ending in `.db`.
 
