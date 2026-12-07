@@ -69,5 +69,6 @@ empty-install path:
 
 The gated sequence is: tested restore point → quiesce writers, record source
 state → migrate → validate → switch endpoint → read/persistence checks →
-resume writers → retain the frozen source for rollback. Do not advance to the
-next step until the operator signs off.
+resume writers → retain the frozen source for rollback. Each step requires
+operator sign-off, including retention of the frozen source; do not advance
+without sign-off.

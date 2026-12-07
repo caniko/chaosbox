@@ -222,10 +222,12 @@ snapshot transaction:
 - The verifier reads `data_version_before`, issues deferred `BEGIN`, then reads
   `sqlite_master` to establish the snapshot (SQLite takes no snapshot until the
   first read inside the transaction).
-- `quick_check`, `foreign_key_check`, and all session digests run against
-  **one snapshot** of the destination, reported as `consistent_read`.
-- Each source snapshot and `recovered-rows.db` get their own transaction, so
-  an `inputDigest` recomputation does not straddle a rewrite of a 27 GB file.
+- `quick_check`, `foreign_key_check`, and destination session digests run
+  against **one snapshot** of the destination, reported as `consistent_read`.
+- Each source snapshot and `recovered-rows.db` get their own separate read
+  transaction, so an `inputDigest` recomputation does not straddle a rewrite of
+  a 27 GB file; there is no cross-database atomic snapshot across destination,
+  source, and recovery databases.
 - For the destination connection, the pass reads `PRAGMA data_version` before
   the transaction opens and after it commits. It is a **per-connection change
   counter**, not a database identifier: unrelated databases share values, and
@@ -237,9 +239,10 @@ snapshot transaction:
   snapshot; only the bookend comparison is approximate, which is a second
   reason it is reported rather than gated.
 
-`concurrent_write` is informational. Every result still describes one
-consistent snapshot; `true` reports a change observed between the two
-`PRAGMA data_version` counter readings (not proof that the change occurred
+`concurrent_write` is informational. Each database's checks describe one
+consistent snapshot of that database (not a cross-database atomic snapshot);
+`true` reports a change observed between the two `PRAGMA data_version` counter
+readings on the destination connection (not proof that the change occurred
 after the snapshot was established). Rerun verification before relying on a
 potentially stale result. `false` means only
 that the reader observed no external commit on that path. It neither

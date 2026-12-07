@@ -64,7 +64,7 @@ tool result; the installed Claude Code hook declares a two-second timeout.
 For `Read`, the hook emits nothing to the agent. If an MCP call served the file
 as source in the last 30 minutes, the hook logs `read_after_served` instead.
 
-## Git hooks
+## Git hooks (legacy)
 
 ```nu
 chaosbox hook install --repo canix --exclude 'docs/**'
@@ -79,8 +79,11 @@ file the installer created. The installer refuses non-shell hooks, restricts
 arguments to a shell-safe character set, and single-quotes them.
 
 Hooks start `chaosbox run . --no-decisions` in the background, so git never
-waits. They do so only when `CHAOSBOX_DB_BACKEND=typedb` and `chaosbox` are
-available in the hook environment. A concurrent loser is rejected by the
+waits. **Legacy limitation:** the installed hook script only fires when
+`CHAOSBOX_DB_BACKEND=typedb` and `chaosbox` are available in the hook
+environment; `typedb` now selects the disposable in-memory backend, so the hook
+does not refresh PostgreSQL builds (changing the environment variable alone
+will not fire the hook). A concurrent loser is rejected by the
 generation-guarded publication.
 
 ## Watch
