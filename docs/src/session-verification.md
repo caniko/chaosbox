@@ -219,9 +219,9 @@ are a hard error, not a skipped check.
 The pass opens each database read-only and starts a read transaction before
 the first query:
 
-- One read of `sqlite_master` opens the transaction: `BEGIN` is deferred, and
-  SQLite takes no snapshot until the first read. Without it the snapshot would
-  not yet exist when `data_version_before` was recorded.
+- The verifier reads `data_version_before`, issues deferred `BEGIN`, then reads
+  `sqlite_master` to establish the snapshot (SQLite takes no snapshot until the
+  first read inside the transaction).
 - `quick_check`, `foreign_key_check`, and all session digests run against
   **one snapshot** of the destination, reported as `consistent_read`.
 - Each source snapshot and `recovered-rows.db` get their own transaction, so
@@ -237,8 +237,10 @@ the first query:
   reason it is reported rather than gated.
 
 `concurrent_write` is informational. Every result still describes one
-consistent snapshot, but `true` means the destination has since changed.
-Rerun verification before relying on a stale result. `false` means only
+consistent snapshot; `true` reports a change observed between the two
+`PRAGMA data_version` counter readings (not proof that the change occurred
+after the snapshot was established). Rerun verification before relying on a
+potentially stale result. `false` means only
 that the reader observed no external commit on that path. It neither
 identifies the database generation nor travels with the report like a digest.
 

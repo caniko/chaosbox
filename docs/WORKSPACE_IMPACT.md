@@ -43,9 +43,9 @@ The recipe is a reviewable JSON contract:
 - `constraints`: reviewed statements, applicable endpoint labels and source
   evidence. Admission is reported as `explicit_review`.
 
-Capture publishes zero-model member graphs into the local artifact without
-moving active TypeDB pointers. These graphs cover only selected files, not new
-files outside the selection.
+Capture builds zero-model member graphs in an in-memory store and writes the
+selected-file graphs to the local artifact without touching the live database.
+These graphs cover only selected files, not new files outside the selection.
 
 ## Freshness, versions and bounds
 

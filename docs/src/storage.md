@@ -73,10 +73,11 @@ and PostgreSQL `chaosbox run` exits 1 before publication).
 - Publication stores `<qualified name>\n<text>` for definition, symbol and
   heading entities in the content-addressed `texts` table. Knowledge and
   replica publication add their statements.
-- `chaosbox run` embeds texts missing vectors for the configured model, 32 per
-  request, for at most 120 seconds. The next run continues. It truncates vectors
-  to 1024 dimensions, renormalizes them and stores them as `halfvec` under
-  `<model>@1024`.
+- `chaosbox run` embeds texts missing vectors for the configured model.
+  Backfill checks a 120-second budget before each batch of up to 32 texts; the
+  final batch can finish after the deadline, and the next run continues. It
+  truncates vectors to 1024 dimensions, renormalizes them and stores them as
+  `halfvec` under `<model>@1024`.
 - `search` and `context` fuse the lexical ranking (exact name, prefix,
   substring) with the build's nearest embedded entities using reciprocal
   rank fusion (k = 60). `context` reports `"semantic": true` and algorithm
