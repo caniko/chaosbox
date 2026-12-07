@@ -162,7 +162,6 @@ OpenAI/Anthropic/Gemini/Ollama env vars are never read.
 - [Documentation overview](docs/src/index.md) and [book contents](docs/src/SUMMARY.md).
 - `docs/BASELINE.md` — pinned revisions, Graphify audit
 - `docs/CAPABILITY.md` — implemented / removed / pending matrix
-- `docs/HANDOFF.md` — results, handoffs, next commands
 - `docs/SESSION_INTELLIGENCE.md` — selective session knowledge, Jev admission,
   private artifacts and read-only context/evidence retrieval
 
