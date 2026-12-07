@@ -239,9 +239,11 @@ snapshot transaction:
   snapshot; only the bookend comparison is approximate, which is a second
   reason it is reported rather than gated.
 
-`concurrent_write` is informational. Each database's checks describe one
-consistent snapshot of that database (not a cross-database atomic snapshot);
-`true` reports a change observed between the two `PRAGMA data_version` counter
+`concurrent_write` is informational. SQL reads inside each database's
+transaction see one consistent snapshot of that database (not a cross-database
+atomic snapshot); raw and converted boundary file hashes are checked separately
+before opening the SQLite read transaction and rely on frozen inputs. `true`
+reports a change observed between the two `PRAGMA data_version` counter
 readings on the destination connection (not proof that the change occurred
 after the snapshot was established). Rerun verification before relying on a
 potentially stale result. `false` means only
