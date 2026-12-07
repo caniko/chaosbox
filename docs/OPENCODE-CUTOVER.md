@@ -8,7 +8,7 @@ Production cutover belongs to the integration session and is gated on G1–G5.
 `readyForCutover` stays `false` until G4.
 
 - Prepared by: Session C
-- Requires sign-off before implementation: [`SESSIONS-ADOPT-INSTALL.md`](./SESSIONS-ADOPT-INSTALL.md)
+- Requires sign-off before campaign execution (CLI is shipped; cutover is gated): [`SESSIONS-ADOPT-INSTALL.md`](./SESSIONS-ADOPT-INSTALL.md)
   (Session D for `adopt`/`install`, Session A for journal-v3 receipts)
 - Authoritative design: `ProjectState/opencode-migration/2026-09-22-v2/PLAN-REVISION.md`
 

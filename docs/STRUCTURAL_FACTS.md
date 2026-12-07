@@ -92,10 +92,14 @@ never `structural`, which materializes EXTRACTED.
   `sha256` retains the existing snapshot hash convention (`sha256_hex`, including
   its trailing separator), rather than silently changing historical identities.
 
-Schema v3 adds optional `producer` and `coverage-json` attributes. Run
-`chaosbox db migrate` before using the new reader with an existing database.
-Migration preserves old rows; missing provenance/coverage is reported as unknown.
-No entity-ID migration is part of this slice.
+> **Historical TypeDB note:** TypeDB was removed in `0.2.0`. The legacy TypeDB
+> schema v3 migration below is retained for historical context only; current
+> deployments apply the PostgreSQL schema via `chaosbox db migrate` and rebuild
+> graphs from snapshots (`db migrate` does not upgrade legacy TypeDB stores).
+
+Historically, TypeDB schema v3 added optional `producer` and `coverage-json`
+attributes while preserving old rows (reporting missing provenance/coverage as
+unknown, with no entity-ID migration in this slice).
 
 Coverage `resolved_relations` counts the INFERRED tier separately. Publication
 derives every bucket from retained evidence: `structural_relations` (+ compiler

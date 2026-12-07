@@ -285,7 +285,7 @@ A `journal-v3/` receipt adds:
 | `supersedes` is the expected path, but that receipt file is missing | **error** (`DanglingSupersession`) |
 | A walk from any receipt revisits a receipt | **error** (cycle) |
 | Destination digest ≠ effective receipt's `destinationDigest`, chain depth > 1 (superseded) | recorded in **`superseded_unverified`** (fails verification) |
-| Destination digest ≠ effective receipt's `destinationDigest`, chain depth == 1 (base receipt only) | recorded in **`digest_mismatch`** (fails verification) |
+| Destination digest ≠ effective receipt's `destinationDigest`, chain depth == 1 (single receipt, no supersession) | recorded in **`digest_mismatch`** (fails verification) |
 | `sessions verify` output | each session reported **exactly once** |
 
 **Integrity** is set only when `quick_check` **and** `foreign_key_check` pass **and** the
@@ -311,7 +311,7 @@ they happened *after* the boundary the reconciliation was built from. So:
   `destinationDigest` must describe the destination *after* the merge.
 - **If** the destination keeps boundary content, then `609 542` stands, but a v3 receipt
   whose `destinationDigest` differs from what is actually stored would report
-  `superseded-unverified` forever.
+  `superseded_unverified` forever.
 
 Either way **`609 542` is provisional until §4.2's transfer mechanism is chosen and rehearsed
 on copies** (§3.1 requires rehearsal on copies before touching the real destination). The
@@ -348,12 +348,13 @@ This applies equally to `install.mjs`: if §2's wrapper execs it, the wrapper mu
 | 2 | §2 `install` as wrapper + exit-code + state schema | Session D | ⬜ pending |
 | 3 | §3 `rollback` ordering and refusals | Session D | ⬜ pending |
 | 4 | §4.1 v3 receipt fields (`supersedes`, `kind`, `transfer`) | Session A | ⬜ pending |
-| 5 | §4.2 resolution rules incl. `superseded-unverified` | Session A | ⬜ pending |
+| 5 | §4.2 resolution rules incl. `superseded_unverified` | Session A | ⬜ pending |
 | 6 | §4.3 which content the destination holds → final message total | A **and** D | ⬜ pending |
 | 7 | §5 tool pinning location | Session D | ⬜ pending |
 | 8 | `build-final-counts.mjs --variants <file>`: `{"sessions": N, "messages": N}` or `{"variants": {…}}`, digest-pinned, required for `--status final` | Session B (producer) + D (gate) | ⬜ pending |
 
-Nothing in §1–§5 is implemented until its row is signed. §4.3 additionally blocks the
+Sign-off gates **campaign execution and qualification** (the CLI in §1–§5 is
+already shipped; cutover must not execute until every row is signed). §4.3 additionally blocks the
 **final** recomputation of `final-counts.json`, which is itself a §5.1 pre-install gate in the
 runbook. Row 8's file is what turns the variant term from `measured: false` to measured;
 until it exists every total carries the preliminary warning and no gate may consume it.

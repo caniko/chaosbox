@@ -61,9 +61,14 @@ versions need independently verified encoding semantics.
 
 ## Persistence and coverage
 
-TypeDB schema **v4** adds optional compiler identity JSON to entity occurrences.
-Run `chaosbox db migrate` for existing databases. Historical rows lack compiler
-identity; migration does not guess at anchors or coverage.
+> **Historical TypeDB note:** TypeDB was removed in `0.2.0`. The TypeDB schema
+> **v4** migration below is retained for historical context only; current
+> deployments apply the PostgreSQL schema via `chaosbox db migrate` and rebuild
+> graphs from snapshots (`db migrate` does not upgrade legacy TypeDB stores).
+
+Historically, TypeDB schema **v4** added optional compiler identity JSON to
+entity occurrences (with historical rows lacking compiler identity rather than
+guessing anchors or coverage).
 
 Build coverage stores input hashes and declarations, indexed/omitted/outside-
 scope documents, definitions, references, unresolved/ambiguous references,
